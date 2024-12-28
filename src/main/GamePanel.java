@@ -50,6 +50,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     public GamePanel(){
 
+        this.setLayout(new GridLayout(8,3));
         this.setPreferredSize(new Dimension(screenWidth,screenHeight));
         this.setBackground(Color.black);
         this.setDoubleBuffered(true);
@@ -143,7 +144,7 @@ public class GamePanel extends JPanel implements Runnable{
         }
         if (inputH.rightClicked) {
 
-            this.isOnMainMenu=false;
+            tileM.mapTileNum[playerX][playerY]=-1;
 
         }
 

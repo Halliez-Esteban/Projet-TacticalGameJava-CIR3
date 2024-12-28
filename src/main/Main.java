@@ -27,7 +27,8 @@ public class Main {
 
         //ProgressBar progressBar = new ProgressBar();
 
-        gamePanel.add(startButton);
+        displayGamePanel(gamePanel, startButton);
+
         window.add(gamePanel);
 
         window.pack();
@@ -39,10 +40,23 @@ public class Main {
 
     }
 
+    private static void displayGamePanel(GamePanel gamePanel, JButton startButton){
+
+        for(int i=0;i<19;i++) {
+
+            JButton uselessBtn = new JButton();
+            uselessBtn.setVisible(false);
+
+            gamePanel.add(uselessBtn);
+        }
+
+        gamePanel.add(startButton);
+
+    }
+
     private static JButton getjButton(GamePanel gamePanel) {
 
-        JButton startButton = new JButton("Launch Conceptor");
-        startButton.setLocation(300,200);
+        JButton startButton = new JButton("Launch");
         startButton.setPreferredSize(new Dimension(500, 60));
         startButton.setFocusable(false);
         startButton.setBackground(Color.gray);

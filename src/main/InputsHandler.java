@@ -74,7 +74,9 @@ public class InputsHandler implements KeyListener, MouseListener {
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        leftClicked=false;
+        int button = e.getButton();
+        if(button==1)leftClicked=false;
+        else if(button==3)rightClicked=false;
     }
 
     @Override
