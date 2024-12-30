@@ -1,0 +1,9 @@
+A faire :
+
+-Switch de characterToAdd à la molette DONE
+-Ajout du personnage uniquement si case vide (==-1) DONE
+-Création pixel arts personnages DONE 
+-Background ( 576 * 768 )
+-Classes d'unités regroupé en 2 famille (Terrestre et véhicule)
+-Système de points
+-Système de groupe d'unités
