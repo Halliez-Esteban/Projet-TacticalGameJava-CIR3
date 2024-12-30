@@ -9,6 +9,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 public class GamePanel extends JPanel implements Runnable{
 
@@ -39,12 +42,15 @@ public class GamePanel extends JPanel implements Runnable{
     //Initialisation du curseur
 
     public int playerX = 0;
-    public int playerY = 0;
+    public int playerY = 132; //Begin at 4th row
     int playerSpeed = 48;
 
     //Initialisation du sélecteur de personnage
 
-    Entity characterToAdd= new Soldat();
+    public String characterToAdd= "Basic-Soldier";
+
+    public String[] characterList = InitializeCharacterList();
+    public Map<String,Integer> characterListPoints = InitializeCharacterListPoints();
 
     //Création de la fenêtre de jeu
 
@@ -56,6 +62,7 @@ public class GamePanel extends JPanel implements Runnable{
         this.setDoubleBuffered(true);
         this.addMouseListener(inputH);
         this.addKeyListener(inputH);
+        this.addMouseWheelListener(inputH);
         this.setFocusable(true);
 
     }
@@ -108,21 +115,67 @@ public class GamePanel extends JPanel implements Runnable{
 
             //Mouvement du curseur
 
-            if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 0) {
+            if(inputH.wheelUp){
+
+                int key=-1;
+
+                for(int i=0;i<10;i++){
+                    if(characterList[i].equals(characterToAdd)){
+
+                        key= i;
+                        break;
+
+                    }
+                }
+
+                key=(key+9)%10;
+
+                characterToAdd=characterList[key];
+
+                inputH.wheelUp=false;
+
+                System.out.println(characterToAdd);
+
+            }
+
+            else if(inputH.wheelDown){
+
+                int key=-1;
+
+                for(int i=0;i<10;i++){
+                    if(characterList[i].equals(characterToAdd)){
+
+                        key= i;
+                        break;
+
+                    }
+                }
+
+                key=(key+1)%10;
+
+                characterToAdd=characterList[key];
+
+                inputH.wheelDown=false;
+
+                System.out.println(characterToAdd);
+
+            }
+
+            if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 132) {
 
                 playerY -= playerSpeed;
                 inputH.canMove = false;
 
                 System.out.println(" X : " + playerX + " / Y : " + playerY);
 
-            } else if (inputH.RightPressed && inputH.canMove && (playerX - playerSpeed) <= 670) {
+            } else if (inputH.RightPressed && inputH.canMove && (playerX + playerSpeed) <= 530) {
 
                 playerX += playerSpeed;
                 inputH.canMove = false;
 
                 System.out.println(" X : " + playerX + " / Y : " + playerY);
 
-            } else if (inputH.DownPressed && inputH.canMove && (playerY - playerSpeed) <= 460) {
+            } else if (inputH.DownPressed && inputH.canMove && (playerY + playerSpeed) <= 520) {
 
                 playerY += playerSpeed;
                 inputH.canMove = false;
@@ -138,7 +191,20 @@ public class GamePanel extends JPanel implements Runnable{
 
             if (inputH.leftClicked) {
 
-                tileM.mapTileNum[playerX][playerY] = 0;
+                int key=-1;
+
+                for(int i=0;i<10;i++){
+                    if(characterList[i].equals(characterToAdd)){
+
+                        key= i;
+                        break;
+
+                    }
+                }
+
+                if(tileM.mapTileNum[playerX][playerY]==-1) {
+                    addCharacter(key,tileM);
+                }
 
             }
         }
@@ -150,14 +216,25 @@ public class GamePanel extends JPanel implements Runnable{
 
     }
 
+    public void addCharacter(Integer key, TileManager tileM){
+
+        tileM.mapTileNum[playerX][playerY] = key;
+        System.out.println("Summoned");
+
+        //A faire : Suppression points d'armée
+
+    }
+
     public void paintComponent(Graphics g){
 
         BufferedImage background = null;
         BufferedImage title = null;
+        BufferedImage cursor = null;
 
         try{
             background = ImageIO.read((getClass().getResourceAsStream("/Sprites/MainScreenBG.png")));
             title = ImageIO.read((getClass().getResourceAsStream("/Sprites/World_of_Wargame.png")));
+            cursor = ImageIO.read((getClass().getResourceAsStream("/Sprites/Curseur.png")));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -183,11 +260,47 @@ public class GamePanel extends JPanel implements Runnable{
 
             tileM.draw(g2);
 
-            g2.fillRect(playerX, playerY, tileSize, tileSize);
+            g.drawImage(cursor, playerX-tileSize/2-10, playerY-tileSize/2-10, 115, 115, null);
 
             g2.dispose();
         }
 
+    }
+
+    public String[] InitializeCharacterList(){
+
+        String[] tmp= new String[10];
+
+        tmp[0]=("Basic-Soldier");
+        tmp[1]=("RPG-Soldier");
+        tmp[2]=("Silent-Soldier");
+        tmp[3]=("Cyber-Soldier");
+        tmp[4]=("Medic");
+        tmp[5]=("Transport-Airplane");
+        tmp[6]=("Assault-Airplane");
+        tmp[7]=("Assault-Vehicle");
+        tmp[8]=("Tank");
+        tmp[9]=("Armored-Tank");
+
+        return tmp;
+    }
+
+    public Map<String,Integer> InitializeCharacterListPoints(){
+
+        Map<String,Integer> tmp= new HashMap<>();
+
+        tmp.put("Basic-Soldier",50);
+        tmp.put("RPG-Soldier",100);
+        tmp.put("Silent-Soldier",120);
+        tmp.put("Cyber-Soldier",150);
+        tmp.put("Medic",60);
+        tmp.put("Transport-Airplane",250);
+        tmp.put("Assault-Airplane",300);
+        tmp.put("Assault-Vehicle",250);
+        tmp.put("Tank",320);
+        tmp.put("Armored-Tank",400);
+
+        return tmp;
     }
 
 }

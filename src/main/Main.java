@@ -1,12 +1,8 @@
 package main;
 
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
+import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) {
@@ -36,8 +32,6 @@ public class Main {
         window.setLocationRelativeTo(null);
         window.setVisible(true);
 
-
-
     }
 
     private static void displayGamePanel(GamePanel gamePanel, JButton startButton){
@@ -65,14 +59,11 @@ public class Main {
         startButton.setToolTipText("Launch the conceptor ;)");
         startButton.setMargin(new Insets(10,10,10,10));
 
-        startButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
+        startButton.addActionListener(e -> {
 
-                gamePanel.isOnMainMenu=false;
-                startButton.getParent().remove(startButton);
+            gamePanel.isOnMainMenu=false;
+            startButton.getParent().remove(startButton);
 
-            }
         });
 
         return startButton;
