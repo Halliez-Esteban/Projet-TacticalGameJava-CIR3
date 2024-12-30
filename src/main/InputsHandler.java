@@ -91,11 +91,9 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
     public void mouseWheelMoved(MouseWheelEvent e) {
         System.out.println("a");
         if (e.getWheelRotation() < 0) {
-            System.out.println("Mouse Wheel Up");
             wheelDown=false;
             wheelUp=true;
         } else {
-            System.out.println("Mouse Wheel Down");
             wheelDown=true;
             wheelUp=false;
         }

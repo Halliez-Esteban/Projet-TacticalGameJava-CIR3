@@ -18,6 +18,9 @@ public class GamePanel extends JPanel implements Runnable{
     //Main Menu Settings
 
     public boolean isOnMainMenu = true;
+    public String groupName = "";
+    public Integer armyPoints=0;
+    public Integer restingPoints=0;
 
     //Screen settings
 
@@ -47,7 +50,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     //Initialisation du sélecteur de personnage
 
-    public String characterToAdd= "Basic-Soldier";
+    public String characterToAdd= "Soldier";
 
     public String[] characterList = InitializeCharacterList();
     public Map<String,Integer> characterListPoints = InitializeCharacterListPoints();
@@ -56,7 +59,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     public GamePanel(){
 
-        this.setLayout(new GridLayout(8,3));
+        this.setLayout(new GridLayout(10,3));
         this.setPreferredSize(new Dimension(screenWidth,screenHeight));
         this.setBackground(Color.black);
         this.setDoubleBuffered(true);
@@ -85,7 +88,7 @@ public class GamePanel extends JPanel implements Runnable{
         while(gameThread!=null){
 
             update(); //Met à jour le jeu
-             
+
             repaint(); //"Redessine" la scène
             try {
 
@@ -230,11 +233,15 @@ public class GamePanel extends JPanel implements Runnable{
         BufferedImage background = null;
         BufferedImage title = null;
         BufferedImage cursor = null;
+        BufferedImage previewCadre = null;
+        BufferedImage previewUnit = null;
+
 
         try{
             background = ImageIO.read((getClass().getResourceAsStream("/Sprites/MainScreenBG.png")));
             title = ImageIO.read((getClass().getResourceAsStream("/Sprites/World_of_Wargame.png")));
             cursor = ImageIO.read((getClass().getResourceAsStream("/Sprites/Curseur.png")));
+            previewCadre = ImageIO.read((getClass().getResourceAsStream("/Sprites/Preview-Cadre.png")));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -256,14 +263,44 @@ public class GamePanel extends JPanel implements Runnable{
 
         if(!isOnMainMenu) {
 
-            g2.setColor(Color.white);
+            g2.setColor(Color.ORANGE);
+            g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
             tileM.draw(g2);
 
             g.drawImage(cursor, playerX-tileSize/2-10, playerY-tileSize/2-10, 115, 115, null);
 
+            g.drawImage(previewCadre, -tileSize/2-tileSize/4, -tileSize/2-tileSize/4, 200, 200, null);
+
+            g2.drawString(groupName,tileSize*8-groupName.length()*16,tileSize);
+
+            g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
+
+            g2.drawString(restingPoints.toString()+" / "+armyPoints.toString(),tileSize*8-(restingPoints.toString()+" / "+armyPoints.toString()).length()*12,tileSize*2);
+
+            try{
+                previewUnit = ImageIO.read((getClass().getResourceAsStream("/Sprites/"+characterToAdd+"-Up.png")));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+            g.drawImage(previewUnit, 30, 25, 75, 75, null);
+
+
             g2.dispose();
         }
+
+    }
+
+    private static JTextArea getJTextArea(GamePanel gamePanel){
+
+        JTextArea armyName = new JTextArea();
+        armyName.setText(gamePanel.groupName);
+        armyName.setFont(new Font("Engravers MT", Font.PLAIN, 32));
+        armyName.setBackground(Color.black);
+        armyName.setForeground(Color.orange);
+
+        return armyName;
 
     }
 
@@ -271,7 +308,7 @@ public class GamePanel extends JPanel implements Runnable{
 
         String[] tmp= new String[10];
 
-        tmp[0]=("Basic-Soldier");
+        tmp[0]=("Soldier");
         tmp[1]=("RPG-Soldier");
         tmp[2]=("Silent-Soldier");
         tmp[3]=("Cyber-Soldier");
@@ -289,7 +326,7 @@ public class GamePanel extends JPanel implements Runnable{
 
         Map<String,Integer> tmp= new HashMap<>();
 
-        tmp.put("Basic-Soldier",50);
+        tmp.put("Soldier",50);
         tmp.put("RPG-Soldier",100);
         tmp.put("Silent-Soldier",120);
         tmp.put("Cyber-Soldier",150);
