@@ -40,6 +40,7 @@ public class Main {
 
         window.setLocationRelativeTo(null);
         window.setVisible(true);
+        window.setSize(gamePanel.screenWidth,gamePanel.screenHeight);
 
     }
 
@@ -79,9 +80,9 @@ public class Main {
 
     private static JTextField getJTextField (GamePanel gamePanel){
 
-        JTextField saisieTaille = new JTextField("Army Name",20);
+        JTextField saisieNom = new JTextField("Army Name",20);
         final boolean[] alreadyClicked = {false};
-        saisieTaille.addMouseListener(new MouseListener() {
+        saisieNom.addMouseListener(new MouseListener() {
 
             public void mouseClicked(MouseEvent e) {
 
@@ -90,7 +91,7 @@ public class Main {
             @Override
             public void mousePressed(MouseEvent e) {
                 if(e.getButton()==1 && !alreadyClicked[0]){
-                    saisieTaille.setText("");
+                    saisieNom.setText("");
                     alreadyClicked[0] = true;
                 }
             }
@@ -110,10 +111,11 @@ public class Main {
             ;
 
         });
-        saisieTaille.setFont(new Font("Engravers MT", Font.PLAIN, 18));
-        saisieTaille.setHorizontalAlignment(JTextField.CENTER);
-        saisieTaille.setBackground(Color.LIGHT_GRAY);
-        return saisieTaille;
+        saisieNom.setFont(new Font("Engravers MT", Font.PLAIN, 18));
+        saisieNom.setToolTipText("Add a badass name for your army !");
+        saisieNom.setHorizontalAlignment(JTextField.CENTER);
+        saisieNom.setBackground(Color.LIGHT_GRAY);
+        return saisieNom;
 
     }
 
@@ -151,6 +153,7 @@ public class Main {
 
         });
         saisiePoints.setFont(new Font("Engravers MT", Font.PLAIN, 15));
+        saisiePoints.setToolTipText("Add your amount of points In-Game");
         saisiePoints.setHorizontalAlignment(JTextField.CENTER);
         saisiePoints.setBackground(Color.LIGHT_GRAY);
         saisiePoints.setSelectedTextColor(Color.YELLOW);

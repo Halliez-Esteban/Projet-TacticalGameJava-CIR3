@@ -54,13 +54,15 @@ public class GamePanel extends JPanel implements Runnable{
 
     public String[] characterList = InitializeCharacterList();
     public Map<String,Integer> characterListPoints = InitializeCharacterListPoints();
+    public Map<String,Integer> characterListAmount = InitializeCharacterListAmount();
+
 
     //Création de la fenêtre de jeu
 
     public GamePanel(){
 
         this.setLayout(new GridLayout(10,3));
-        this.setPreferredSize(new Dimension(screenWidth,screenHeight));
+        this.setPreferredSize(new Dimension(screenWidth*2,screenHeight));
         this.setBackground(Color.black);
         this.setDoubleBuffered(true);
         this.addMouseListener(inputH);
@@ -118,103 +120,110 @@ public class GamePanel extends JPanel implements Runnable{
 
             //Mouvement du curseur
 
-            if(inputH.wheelUp){
+            if(!inputH.showRecapitulatif) {
 
-                int key=-1;
+                if (inputH.wheelUp) {
 
-                for(int i=0;i<10;i++){
-                    if(characterList[i].equals(characterToAdd)){
+                    int key = -1;
 
-                        key= i;
-                        break;
+                    for (int i = 0; i < 10; i++) {
+                        if (characterList[i].equals(characterToAdd)) {
 
+                            key = i;
+                            break;
+
+                        }
                     }
-                }
 
-                key=(key+9)%10;
+                    key = (key + 9) % 10;
 
-                characterToAdd=characterList[key];
+                    characterToAdd = characterList[key];
 
-                inputH.wheelUp=false;
+                    inputH.wheelUp = false;
 
-                System.out.println(characterToAdd);
+                    System.out.println(characterToAdd);
 
-            }
+                } else if (inputH.wheelDown) {
 
-            else if(inputH.wheelDown){
+                    int key = -1;
 
-                int key=-1;
+                    for (int i = 0; i < 10; i++) {
+                        if (characterList[i].equals(characterToAdd)) {
 
-                for(int i=0;i<10;i++){
-                    if(characterList[i].equals(characterToAdd)){
+                            key = i;
+                            break;
 
-                        key= i;
-                        break;
-
+                        }
                     }
+
+                    key = (key + 1) % 10;
+
+                    characterToAdd = characterList[key];
+
+                    inputH.wheelDown = false;
+
+                    System.out.println(characterToAdd);
+
                 }
 
-                key=(key+1)%10;
+                if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 132) {
 
-                characterToAdd=characterList[key];
+                    playerY -= playerSpeed;
+                    inputH.canMove = false;
 
-                inputH.wheelDown=false;
+                    System.out.println(" X : " + playerX + " / Y : " + playerY);
 
-                System.out.println(characterToAdd);
+                } else if (inputH.RightPressed && inputH.canMove && (playerX + playerSpeed) <= 530) {
 
-            }
+                    playerX += playerSpeed;
+                    inputH.canMove = false;
 
-            if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 132) {
+                    System.out.println(" X : " + playerX + " / Y : " + playerY);
 
-                playerY -= playerSpeed;
-                inputH.canMove = false;
+                } else if (inputH.DownPressed && inputH.canMove && (playerY + playerSpeed) <= 470) {
 
-                System.out.println(" X : " + playerX + " / Y : " + playerY);
+                    playerY += playerSpeed;
+                    inputH.canMove = false;
 
-            } else if (inputH.RightPressed && inputH.canMove && (playerX + playerSpeed) <= 530) {
+                    System.out.println(" X : " + playerX + " / Y : " + playerY);
 
-                playerX += playerSpeed;
-                inputH.canMove = false;
+                } else if (inputH.LeftPressed && inputH.canMove && (playerX - playerSpeed) >= 0) {
 
-                System.out.println(" X : " + playerX + " / Y : " + playerY);
+                    playerX -= playerSpeed;
+                    inputH.canMove = false;
+                    System.out.println(" X : " + playerX + " / Y : " + playerY);
+                }
 
-            } else if (inputH.DownPressed && inputH.canMove && (playerY + playerSpeed) <= 520) {
+                if (inputH.leftClicked) {
 
-                playerY += playerSpeed;
-                inputH.canMove = false;
+                    int key = -1;
 
-                System.out.println(" X : " + playerX + " / Y : " + playerY);
+                    for (int i = 0; i < 10; i++) {
+                        if (characterList[i].equals(characterToAdd)) {
 
-            } else if (inputH.LeftPressed && inputH.canMove && (playerX - playerSpeed) >= 0) {
+                            key = i;
+                            break;
 
-                playerX -= playerSpeed;
-                inputH.canMove = false;
-                System.out.println(" X : " + playerX + " / Y : " + playerY);
-            }
-
-            if (inputH.leftClicked) {
-
-                int key=-1;
-
-                for(int i=0;i<10;i++){
-                    if(characterList[i].equals(characterToAdd)){
-
-                        key= i;
-                        break;
-
+                        }
                     }
-                }
 
-                if(tileM.mapTileNum[playerX][playerY]==-1) {
-                    addCharacter(key,tileM);
+                    if (tileM.mapTileNum[playerX][playerY] == -1 && restingPoints - characterListPoints.get(characterToAdd) >= 0) {
+                        addCharacter(key, tileM);
+                        restingPoints -= characterListPoints.get(characterToAdd);
+                        characterListAmount.computeIfPresent(characterToAdd, (k, v) -> v + 1);
+                    }
+
+                }
+            }
+            if (inputH.rightClicked) {
+
+                if (tileM.mapTileNum[playerX][playerY] != -1) {
+                    restingPoints += characterListPoints.get(characterList[tileM.mapTileNum[playerX][playerY]]);
+                    characterListAmount.computeIfPresent(characterList[tileM.mapTileNum[playerX][playerY]], (k, v) -> v - 1);
+                    tileM.mapTileNum[playerX][playerY] = -1;
                 }
 
             }
-        }
-        if (inputH.rightClicked) {
-
-            tileM.mapTileNum[playerX][playerY]=-1;
-
         }
 
     }
@@ -238,8 +247,8 @@ public class GamePanel extends JPanel implements Runnable{
 
 
         try{
-            background = ImageIO.read((getClass().getResourceAsStream("/Sprites/MainScreenBG.png")));
-            title = ImageIO.read((getClass().getResourceAsStream("/Sprites/World_of_Wargame.png")));
+            background = ImageIO.read((getClass().getResourceAsStream("/Sprites/Background-Screen.png")));
+            title = ImageIO.read((getClass().getResourceAsStream("/Sprites/World_of_Wargame_.png")));
             cursor = ImageIO.read((getClass().getResourceAsStream("/Sprites/Curseur.png")));
             previewCadre = ImageIO.read((getClass().getResourceAsStream("/Sprites/Preview-Cadre.png")));
 
@@ -255,7 +264,7 @@ public class GamePanel extends JPanel implements Runnable{
         if(isOnMainMenu) {
 
             g.drawImage(background, 0, 0, 770, 580, null);
-            g.drawImage(title, this.screenWidth - 270, 80, 270, 270, null);
+            g.drawImage(title, this.screenWidth - 270, -10, 270, 270, null);
 
         }
 
@@ -263,29 +272,58 @@ public class GamePanel extends JPanel implements Runnable{
 
         if(!isOnMainMenu) {
 
-            g2.setColor(Color.ORANGE);
-            g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
+            //Jeu
 
-            tileM.draw(g2);
+            if(!inputH.showRecapitulatif) {
 
-            g.drawImage(cursor, playerX-tileSize/2-10, playerY-tileSize/2-10, 115, 115, null);
+                g2.setColor(Color.ORANGE);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
-            g.drawImage(previewCadre, -tileSize/2-tileSize/4, -tileSize/2-tileSize/4, 200, 200, null);
+                tileM.draw(g2);
 
-            g2.drawString(groupName,tileSize*8-groupName.length()*16,tileSize);
+                g.drawImage(cursor, playerX - tileSize / 2 - 10, playerY - tileSize / 2 - 10, 115, 115, null);
 
-            g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
+                g.drawImage(previewCadre, -tileSize / 2 - tileSize / 4, -tileSize / 2 - tileSize / 4, 200, 200, null);
 
-            g2.drawString(restingPoints.toString()+" / "+armyPoints.toString(),tileSize*8-(restingPoints.toString()+" / "+armyPoints.toString()).length()*12,tileSize*2);
+                g2.drawString(groupName, tileSize * 8 - groupName.length() * 16, tileSize);
 
-            try{
-                previewUnit = ImageIO.read((getClass().getResourceAsStream("/Sprites/"+characterToAdd+"-Up.png")));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
+
+                g2.drawString(restingPoints.toString() + " / " + armyPoints.toString(), tileSize * 8 - (restingPoints.toString() + " / " + armyPoints.toString()).length() * 12, tileSize * 2);
+
+                try {
+                    previewUnit = ImageIO.read((getClass().getResourceAsStream("/Sprites/" + characterToAdd + "-Up.png")));
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+
+                g.drawImage(previewUnit, 30, 25, 75, 75, null);
             }
+            //Récapitulatif
+            else {
 
-            g.drawImage(previewUnit, 30, 25, 75, 75, null);
+                g2.setColor(Color.ORANGE);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
+                g2.drawString(groupName, tileSize * 8 - groupName.length() * 16, tileSize);
+
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
+                g2.setColor(Color.WHITE);
+
+                for (int i = 0; i < 10; i++) {
+
+                    BufferedImage unit = null;
+
+                    try {
+                        unit = ImageIO.read((getClass().getResourceAsStream("/Sprites/" + characterList[i] + "-Up.png")));
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    g.drawImage(unit, 50,   10+tileSize * (i+1), 45, 45, null);
+                    g2.drawString(characterList[i] + " : "+characterListAmount.get(characterList[i])+" unit(s)", 250,  tileSize * (i+2)-10);
+
+                }
+            }
 
             g2.dispose();
         }
@@ -336,6 +374,24 @@ public class GamePanel extends JPanel implements Runnable{
         tmp.put("Assault-Vehicle",250);
         tmp.put("Tank",320);
         tmp.put("Armored-Tank",400);
+
+        return tmp;
+    }
+
+    public Map<String,Integer> InitializeCharacterListAmount(){
+
+        Map<String,Integer> tmp= new HashMap<>();
+
+        tmp.put("Soldier",0);
+        tmp.put("RPG-Soldier",0);
+        tmp.put("Silent-Soldier",0);
+        tmp.put("Cyber-Soldier",0);
+        tmp.put("Medic",0);
+        tmp.put("Transport-Airplane",0);
+        tmp.put("Assault-Airplane",0);
+        tmp.put("Assault-Vehicle",0);
+        tmp.put("Tank",0);
+        tmp.put("Armored-Tank",0);
 
         return tmp;
     }

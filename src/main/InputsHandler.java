@@ -7,6 +7,7 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
     public boolean UpPressed, RightPressed, DownPressed, LeftPressed, canMove = false;
     public boolean leftClicked,rightClicked;
     public boolean wheelUp,wheelDown = false;
+    public boolean showRecapitulatif = false;
 
     @Override
     public void keyTyped(KeyEvent e) {
@@ -17,6 +18,11 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
     public void keyPressed(KeyEvent e) {
 
         int code= e.getKeyCode();
+
+        if(code==KeyEvent.VK_CONTROL){
+            showRecapitulatif=true;
+        }
+
         if(code==KeyEvent.VK_Z){ // Z
             UpPressed=true;
             canMove=true;
@@ -34,13 +40,17 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
             canMove=true;
         }
 
-
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
 
         int code= e.getKeyCode();
+
+        if(code==KeyEvent.VK_CONTROL){
+            showRecapitulatif=false;
+        }
+
         if(code==KeyEvent.VK_Z){
             UpPressed=false;
         }
@@ -64,9 +74,13 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
     @Override
     public void mousePressed(MouseEvent e) {
 
-        int button = e.getButton();
-        if(button==1)leftClicked=true;
-        else if(button==3)rightClicked=true;
+        if(!showRecapitulatif){
+
+            int button = e.getButton();
+            if(button==1)leftClicked=true;
+            else if(button==3)rightClicked=true;
+
+        }
 
     }
 
