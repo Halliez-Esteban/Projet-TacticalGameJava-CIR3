@@ -5,7 +5,7 @@ A faire :
 -Création pixel arts personnages DONE 
 -Background ( 576 * 768 )
 -Classes d'unités regroupé en 2 famille (Terrestre et véhicule)
--Système de points
+-Système de points DONE
 -Système de groupe d'unités
--Affichage nom d'unité au hover
--Récapitulatif de l'armée en appuyat sur TAB
+-Affichage nom d'unité au hover -facultatif
+-Récapitulatif de l'armée en appuyant sur TAB DONE (c'est control au final)
