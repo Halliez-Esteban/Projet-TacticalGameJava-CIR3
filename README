@@ -7,3 +7,5 @@ A faire :
 -Classes d'unités regroupé en 2 famille (Terrestre et véhicule)
 -Système de points
 -Système de groupe d'unités
+-Affichage nom d'unité au hover
+-Récapitulatif de l'armée en appuyat sur TAB
