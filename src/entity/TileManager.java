@@ -1,6 +1,7 @@
 package entity;
 
 import main.GamePanel;
+import main.InputsHandler;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -11,17 +12,21 @@ public class TileManager {
     GamePanel gp;
     Tile[] tile;
     public int mapTileNum[][];
+    public int mapTileUnitAmount[][];
 
-    public TileManager(GamePanel gp){
+    public TileManager(GamePanel gp, InputsHandler inputH){
 
         this.gp = gp;
         tile = new Tile[10];
 
         mapTileNum = new int[gp.screenWidth * 5][gp.screenHeight * 5];
+        mapTileUnitAmount = new int[gp.screenWidth * 5][gp.screenHeight * 5];
 
         for (int i=0;i<gp.screenWidth;i++) {
             for (int j = 0; j < gp.screenHeight; j++) {
-                mapTileNum[i][j] = -1;
+                mapTileNum[i][j] = -1; // -1 -> pas d'unité
+                mapTileUnitAmount[i][j] = 0; // Nombre d'unité à cette case
+                inputH.leftClicked=false;
             }
         }
 

@@ -38,14 +38,14 @@ public class GamePanel extends JPanel implements Runnable{
 
     //Prise en compte des entrées clavier et souris
 
-    TileManager tileM = new TileManager(this);
     InputsHandler inputH = new InputsHandler();
+    TileManager tileM = new TileManager(this,inputH);
     Thread gameThread;
 
     //Initialisation du curseur
 
     public int playerX = 0;
-    public int playerY = 132; //Begin at 4th row
+    public int playerY = 152; //Begin at 4th row
     int playerSpeed = 48;
 
     //Initialisation du sélecteur de personnage
@@ -166,7 +166,7 @@ public class GamePanel extends JPanel implements Runnable{
 
                 }
 
-                if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 132) {
+                if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 152) {
 
                     playerY -= playerSpeed;
                     inputH.canMove = false;
@@ -180,7 +180,7 @@ public class GamePanel extends JPanel implements Runnable{
 
                     System.out.println(" X : " + playerX + " / Y : " + playerY);
 
-                } else if (inputH.DownPressed && inputH.canMove && (playerY + playerSpeed) <= 470) {
+                } else if (inputH.DownPressed && inputH.canMove && (playerY + playerSpeed) <= 490) {
 
                     playerY += playerSpeed;
                     inputH.canMove = false;
@@ -206,8 +206,9 @@ public class GamePanel extends JPanel implements Runnable{
 
                         }
                     }
-
-                    if (tileM.mapTileNum[playerX][playerY] == -1 && restingPoints - characterListPoints.get(characterToAdd) >= 0) {
+// A ajouter quand le bug sera réglé
+                    //|| tileM.mapTileNum[playerX][playerY]==key
+                    if ((tileM.mapTileNum[playerX][playerY] == -1 )&& restingPoints - characterListPoints.get(characterToAdd) >= 0) {
                         addCharacter(key, tileM);
                         restingPoints -= characterListPoints.get(characterToAdd);
                         characterListAmount.computeIfPresent(characterToAdd, (k, v) -> v + 1);
@@ -231,7 +232,9 @@ public class GamePanel extends JPanel implements Runnable{
     public void addCharacter(Integer key, TileManager tileM){
 
         tileM.mapTileNum[playerX][playerY] = key;
+        tileM.mapTileUnitAmount[playerX][playerY]++;
         System.out.println("Summoned");
+        System.out.println(tileM.mapTileUnitAmount[playerX][playerY]+" units here.");
 
         //A faire : Suppression points d'armée
 
@@ -244,6 +247,8 @@ public class GamePanel extends JPanel implements Runnable{
         BufferedImage cursor = null;
         BufferedImage previewCadre = null;
         BufferedImage previewUnit = null;
+        BufferedImage inGameBG = null;
+        BufferedImage detailBG = null;
 
 
         try{
@@ -251,6 +256,8 @@ public class GamePanel extends JPanel implements Runnable{
             title = ImageIO.read((getClass().getResourceAsStream("/Sprites/World_of_Wargame_.png")));
             cursor = ImageIO.read((getClass().getResourceAsStream("/Sprites/Curseur.png")));
             previewCadre = ImageIO.read((getClass().getResourceAsStream("/Sprites/Preview-Cadre.png")));
+            inGameBG = ImageIO.read((getClass().getResourceAsStream("/Sprites/inGame-Background.png")));
+            detailBG = ImageIO.read((getClass().getResourceAsStream("/Sprites/detail-Background.png")));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -275,6 +282,7 @@ public class GamePanel extends JPanel implements Runnable{
             //Jeu
 
             if(!inputH.showRecapitulatif) {
+                g.drawImage(inGameBG, 0, 0, 770, 580, null);
 
                 g2.setColor(Color.ORANGE);
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
@@ -302,6 +310,8 @@ public class GamePanel extends JPanel implements Runnable{
             //Récapitulatif
             else {
 
+                g.drawImage(detailBG, 0, 0, 770, 580, null);
+
                 g2.setColor(Color.ORANGE);
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
@@ -319,8 +329,8 @@ public class GamePanel extends JPanel implements Runnable{
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
-                    g.drawImage(unit, 50,   10+tileSize * (i+1), 45, 45, null);
-                    g2.drawString(characterList[i] + " : "+characterListAmount.get(characterList[i])+" unit(s)", 250,  tileSize * (i+2)-10);
+                    g.drawImage(unit, 50+(screenWidth/3+80)*((int)i/5),   200+tileSize * (i+1)-(240)*((int)i/5), 45, 45, null);
+                    g2.drawString(characterList[i] + " : "+characterListAmount.get(characterList[i])+" unit(s)", 120+(screenWidth/3+80)*((int)i/5),  tileSize * (i+2)+180-(240)*((int)i/5));
 
                 }
             }
