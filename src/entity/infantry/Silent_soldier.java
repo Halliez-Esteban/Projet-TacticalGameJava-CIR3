@@ -2,9 +2,10 @@ package entity.infantry;
 
 public class Silent_soldier extends Infantry {
     Silent_soldier(){
-        this.name = "Silent_soldier";
-        this.cost = 50;
-        this.Hp = 200;
-        this.damage = 0;
+
+        setName("Silent_soldier");
+        setCost(50);
+        setHp(200);
+        setDamage(200);
     }
 }

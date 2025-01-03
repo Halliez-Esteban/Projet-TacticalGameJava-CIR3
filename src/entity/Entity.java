@@ -5,6 +5,25 @@ package entity;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-public abstract class Entity {
+public interface Entity {
+    public int getCost();
+
+    public int getDamage();
+
+    public int getHp();
+
+    public String getName();
+
+    public String getSprite();
+
+    public void setCost(int cost);
+
+    public void setDamage(int damage);
+
+    public void setHp(int hp);
+
+    public void setName(String name);
+
+    public void setSprite(String sprite);
 
 }
