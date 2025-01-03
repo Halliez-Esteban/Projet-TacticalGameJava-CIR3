@@ -4,11 +4,8 @@ import entity.Entity;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) {
@@ -25,9 +22,9 @@ public class Main {
         GamePanel gamePanel = new GamePanel();
         gamePanel.startGameThread();
 
-        JTextField groupTextInput = getJTextField(gamePanel);
+        JTextField groupTextInput = getJTextField();
 
-        JTextField armyPoints = getJPointsTextField(gamePanel);
+        JTextField armyPoints = getJPointsTextField();
 
         JButton startButton = getjButton(gamePanel, groupTextInput, armyPoints);
 
@@ -80,7 +77,7 @@ public class Main {
 
     }
 
-    private static JTextField getJTextField (GamePanel gamePanel){
+    private static JTextField getJTextField (){
 
         JTextField saisieNom = new JTextField("Army Name",20);
         final boolean[] alreadyClicked = {false};
@@ -110,8 +107,6 @@ public class Main {
 
             }
 
-            ;
-
         });
         saisieNom.setFont(new Font("Engravers MT", Font.PLAIN, 18));
         saisieNom.setToolTipText("Add a badass name for your army !");
@@ -121,7 +116,7 @@ public class Main {
 
     }
 
-    private static JTextField getJPointsTextField (GamePanel gamePanel){
+    private static JTextField getJPointsTextField (){
 
         JTextField saisiePoints = new JTextField("Army Points",20);
         final boolean[] alreadyClicked = {false};
@@ -151,7 +146,6 @@ public class Main {
 
             }
 
-            ;
 
         });
         saisiePoints.setFont(new Font("Engravers MT", Font.PLAIN, 15));

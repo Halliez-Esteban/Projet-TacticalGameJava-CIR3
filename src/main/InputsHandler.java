@@ -5,7 +5,7 @@ import java.awt.event.*;
 public class InputsHandler implements KeyListener, MouseListener, MouseWheelListener {
 
     public boolean UpPressed, RightPressed, DownPressed, LeftPressed, canMove = false;
-    public boolean leftClicked,rightClicked;
+    public boolean leftClicked,rightClicked,firstLeftClick,firstRightClick;
     public boolean wheelUp,wheelDown = false;
     public boolean showRecapitulatif = false;
 
@@ -77,8 +77,14 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
         if(!showRecapitulatif){
 
             int button = e.getButton();
-            if(button==1)leftClicked=true;
-            else if(button==3)rightClicked=true;
+            if(button==1){
+                leftClicked=true;
+                firstLeftClick=true;
+            }
+            else if(button==3){
+                rightClicked=true;
+                firstRightClick=true;
+            }
 
         }
 

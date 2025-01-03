@@ -1,7 +1,5 @@
 package main;
 
-import entity.Entity;
-import entity.Soldat;
 import entity.TileManager;
 
 import javax.imageio.ImageIO;
@@ -11,7 +9,6 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 
 public class GamePanel extends JPanel implements Runnable{
 
@@ -206,22 +203,24 @@ public class GamePanel extends JPanel implements Runnable{
 
                         }
                     }
-// A ajouter quand le bug sera réglé
-                    //|| tileM.mapTileNum[playerX][playerY]==key
-                    if ((tileM.mapTileNum[playerX][playerY] == -1 )&& restingPoints - characterListPoints.get(characterToAdd) >= 0) {
+
+                    if ((tileM.mapTileNum[playerX][playerY] == -1 || tileM.mapTileNum[playerX][playerY]==key)&& restingPoints - characterListPoints.get(characterToAdd) >= 0 && ((currentFrame%10==0)||inputH.firstLeftClick)) {
                         addCharacter(key, tileM);
                         restingPoints -= characterListPoints.get(characterToAdd);
                         characterListAmount.computeIfPresent(characterToAdd, (k, v) -> v + 1);
+                        inputH.firstLeftClick=false;
                     }
 
                 }
             }
             if (inputH.rightClicked) {
 
-                if (tileM.mapTileNum[playerX][playerY] != -1) {
+                if (tileM.mapTileNum[playerX][playerY] != -1 && ((currentFrame%10==0)||inputH.firstLeftClick)) {
                     restingPoints += characterListPoints.get(characterList[tileM.mapTileNum[playerX][playerY]]);
                     characterListAmount.computeIfPresent(characterList[tileM.mapTileNum[playerX][playerY]], (k, v) -> v - 1);
-                    tileM.mapTileNum[playerX][playerY] = -1;
+                    tileM.mapTileUnitAmount[playerX][playerY]--;
+                    if(tileM.mapTileUnitAmount[playerX][playerY]==0) tileM.mapTileNum[playerX][playerY] = -1;
+                    inputH.firstRightClick=false;
                 }
 
             }
@@ -235,8 +234,6 @@ public class GamePanel extends JPanel implements Runnable{
         tileM.mapTileUnitAmount[playerX][playerY]++;
         System.out.println("Summoned");
         System.out.println(tileM.mapTileUnitAmount[playerX][playerY]+" units here.");
-
-        //A faire : Suppression points d'armée
 
     }
 
@@ -289,6 +286,20 @@ public class GamePanel extends JPanel implements Runnable{
 
                 tileM.draw(g2);
 
+                g2.setColor(Color.RED);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
+
+                for (int row =0;row< tileM.mapTileUnitAmount.length;row++) {
+                    for (int col =0 ;col<tileM.mapTileUnitAmount[row].length;col++){
+
+                        if(tileM.mapTileUnitAmount[row][col]!=0)g.drawString(String.valueOf(tileM.mapTileUnitAmount[row][col]),row+40,col+50);
+
+                    }
+                }
+
+                g2.setColor(Color.ORANGE);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
+
                 g.drawImage(cursor, playerX - tileSize / 2 - 10, playerY - tileSize / 2 - 10, 115, 115, null);
 
                 g.drawImage(previewCadre, -tileSize / 2 - tileSize / 4, -tileSize / 2 - tileSize / 4, 200, 200, null);
@@ -297,7 +308,7 @@ public class GamePanel extends JPanel implements Runnable{
 
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
 
-                g2.drawString(restingPoints.toString() + " / " + armyPoints.toString(), tileSize * 8 - (restingPoints.toString() + " / " + armyPoints.toString()).length() * 12, tileSize * 2);
+                g2.drawString(restingPoints.toString() + " / " + armyPoints, tileSize * 8 - (restingPoints+ " / " + armyPoints.toString()).length() * 8, tileSize * 2);
 
                 try {
                     previewUnit = ImageIO.read((getClass().getResourceAsStream("/Sprites/" + characterToAdd + "-Up.png")));
@@ -329,26 +340,14 @@ public class GamePanel extends JPanel implements Runnable{
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
-                    g.drawImage(unit, 50+(screenWidth/3+80)*((int)i/5),   200+tileSize * (i+1)-(240)*((int)i/5), 45, 45, null);
-                    g2.drawString(characterList[i] + " : "+characterListAmount.get(characterList[i])+" unit(s)", 120+(screenWidth/3+80)*((int)i/5),  tileSize * (i+2)+180-(240)*((int)i/5));
+                    g.drawImage(unit, 50+(screenWidth/3+80)*(i/5),   200+tileSize * (i+1)-(240)*(i/5), 45, 45, null);
+                    g2.drawString(characterList[i] + " : "+characterListAmount.get(characterList[i])+" unit(s)", 120+(screenWidth/3+80)*(i/5),  tileSize * (i+2)+180-(240)*(i/5));
 
                 }
             }
 
             g2.dispose();
         }
-
-    }
-
-    private static JTextArea getJTextArea(GamePanel gamePanel){
-
-        JTextArea armyName = new JTextArea();
-        armyName.setText(gamePanel.groupName);
-        armyName.setFont(new Font("Engravers MT", Font.PLAIN, 32));
-        armyName.setBackground(Color.black);
-        armyName.setForeground(Color.orange);
-
-        return armyName;
 
     }
 
