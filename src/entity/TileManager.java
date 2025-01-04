@@ -5,27 +5,36 @@ import main.InputsHandler;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TileManager {
 
     GamePanel gp;
-    Tile[] tile;
+    public List<Tile> tile;
     public int mapTileNum[][];
     public int mapTileUnitAmount[][];
+    public int mapGroups[][];
+    public String mapNames[][];
 
     public TileManager(GamePanel gp, InputsHandler inputH){
 
         this.gp = gp;
-        tile = new Tile[10];
+        this.tile = new ArrayList<Tile>();
 
         mapTileNum = new int[gp.screenWidth * 5][gp.screenHeight * 5];
         mapTileUnitAmount = new int[gp.screenWidth * 5][gp.screenHeight * 5];
+        mapGroups = new int[gp.screenWidth * 5][gp.screenHeight * 5];
+        mapNames= new String[gp.screenWidth * 5][gp.screenHeight * 5];
 
         for (int i=0;i<gp.screenWidth;i++) {
             for (int j = 0; j < gp.screenHeight; j++) {
                 mapTileNum[i][j] = -1; // -1 -> pas d'unité
                 mapTileUnitAmount[i][j] = 0; // Nombre d'unité à cette case
+                mapGroups[i][j] = -1; //Appartient à un groupe ?
+                mapNames[i][j] = ""; //Appartient à un groupe ?
                 inputH.leftClicked=false;
             }
         }
@@ -36,48 +45,50 @@ public class TileManager {
 
     public void getTileImage(){
 
+        BufferedImage up=null;
+        BufferedImage down=null;
         try{
 
-            tile[0] = new Tile();
-            tile[0].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Soldier-Up.png")));
-            tile[0].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Soldier_Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Soldier-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Soldier_Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[1] = new Tile();
-            tile[1].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/RPG-Soldier-Up.png")));
-            tile[1].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/RPG-Soldier-Down.png")));
 
-            tile[2] = new Tile();
-            tile[2].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Silent-Soldier-Up.png")));
-            tile[2].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Silent-Soldier-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/RPG-Soldier-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/RPG-Soldier-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[3] = new Tile();
-            tile[3].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Cyber-Soldier-Up.png")));
-            tile[3].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Cyber-Soldier-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Silent-Soldier-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Silent-Soldier-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[4] = new Tile();
-            tile[4].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Medic-Up.png")));
-            tile[4].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Medic-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Cyber-Soldier-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Cyber-Soldier-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[5] = new Tile();
-            tile[5].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Transport-Airplane-Up.png")));
-            tile[5].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Transport-Airplane-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Medic-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Medic-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[6] = new Tile();
-            tile[6].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Airplane-Up.png")));
-            tile[6].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Airplane-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Transport-Airplane-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Transport-Airplane-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[7] = new Tile();
-            tile[7].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Vehicle-Up.png")));
-            tile[7].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Vehicle-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Airplane-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Airplane-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[8] = new Tile();
-            tile[8].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Tank-Up.png")));
-            tile[8].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Tank-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Vehicle-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Assault-Vehicle-Down.png")));
+            tile.add(new Tile(up,down));
 
-            tile[9] = new Tile();
-            tile[9].idleUp = ImageIO.read((getClass().getResourceAsStream("/Sprites/Armored-Tank-Up.png")));
-            tile[9].idleDown = ImageIO.read((getClass().getResourceAsStream("/Sprites/Armored-Tank-Down.png")));
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Tank-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Tank-Down.png")));
+            tile.add(new Tile(up,down));
 
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/Armored-Tank-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/Armored-Tank-Down.png")));
+            tile.add(new Tile(up,down));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -92,18 +103,26 @@ public class TileManager {
             for (int j = 0; j < gp.screenHeight; j++) {
 
                 if(gp.currentFrame>30 && mapTileNum[i][j]!=-1){
-                    g2.drawImage(tile[mapTileNum[i][j]].idleDown,i,j,gp.tileSize,gp.tileSize,null);
+                    g2.drawImage(tile.get(mapTileNum[i][j]).idleDown,i,j,gp.tileSize,gp.tileSize,null);
 
-                    for(int a=0; a<10;a++){
-                        if(tile[a]!=null) tile[a].isUP=false;
+                    for(int a=0; a<tile.size();a++){
+                        if(tile.get(a)!=null) tile.get(a).isUP=false;
                     }
 
                 }
                 else if (mapTileNum[i][j]!=-1){
-                    g2.drawImage(tile[mapTileNum[i][j]].idleUp,i,j,gp.tileSize,gp.tileSize,null);
-                    for(int a=0; a<10;a++){
-                        if(tile[a]!=null) tile[a].isUP=true;
+                    g2.drawImage(tile.get(mapTileNum[i][j]).idleUp,i,j,gp.tileSize,gp.tileSize,null);
+                    for(int a=0; a<tile.size();a++){
+                        if(tile.get(a)!=null) tile.get(a).isUP=true;
                     }
+                }
+
+                g2.setColor(Color.RED);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
+                if(mapTileUnitAmount[i][j]!=0)g2.drawString(String.valueOf(mapTileUnitAmount[i][j]),i+35,j+45);
+                if(mapGroups[i][j]!=-1){
+                    g2.setColor(gp.groupColors[mapGroups[i][j]]);
+                    g2.fillRect(i,j,gp.tileSize,gp.tileSize);
                 }
 
             }

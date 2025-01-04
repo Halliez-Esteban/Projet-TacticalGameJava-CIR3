@@ -24,10 +24,9 @@ public class Main {
 
         JTextField armyPoints = getJPointsTextField();
 
-        JButton startButton = getjButton(gamePanel, groupTextInput, armyPoints);
+        JTextField name = getJNameTextField();
 
-
-        //ProgressBar progressBar = new ProgressBar();
+        JButton startButton = getjButton(gamePanel, groupTextInput, armyPoints,name);
 
         displayGamePanel(gamePanel, startButton, groupTextInput, armyPoints);
 
@@ -72,6 +71,21 @@ public class Main {
         }
 
         gamePanel.add(startButton);
+
+    }
+
+    private static void displayGamePanelInGame(GamePanel gamePanel, JTextField textInput){
+
+        for(int i=0;i<4;i++) {
+
+            JButton uselessBtn = new JButton();
+            uselessBtn.setVisible(false);
+
+            gamePanel.add(uselessBtn);
+        }
+
+        gamePanel.add(textInput);
+        gamePanel.name=textInput;
 
     }
 
@@ -155,7 +169,19 @@ public class Main {
 
     }
 
-    private static JButton getjButton(GamePanel gamePanel,JTextField textInput, JTextField armyPoints) {
+    private static JTextField getJNameTextField (){
+
+        JTextField saisieNom = new JTextField("",20);
+        saisieNom.setFont(new Font("Engravers MT", Font.PLAIN, 15));
+        saisieNom.setToolTipText("Add your group name");
+        saisieNom.setHorizontalAlignment(JTextField.CENTER);
+        saisieNom.setBackground(Color.LIGHT_GRAY);
+        saisieNom.setSelectedTextColor(Color.YELLOW);
+        return saisieNom;
+
+    }
+
+    private static JButton getjButton(GamePanel gamePanel,JTextField textInput, JTextField armyPoints,JTextField unitName) {
 
         JButton startButton = new JButton("Launch");
         startButton.setPreferredSize(new Dimension(500, 60));
@@ -169,7 +195,6 @@ public class Main {
         startButton.addActionListener(e -> {
 
             gamePanel.isOnMainMenu=false;
-            startButton.getParent().remove(startButton);
 
             gamePanel.groupName=textInput.getText();
             textInput.getParent().remove(textInput);
@@ -185,8 +210,15 @@ public class Main {
 
             armyPoints.getParent().remove(armyPoints);
 
+            gamePanel.setLayout(new GridLayout(10,5));
+
+
+            displayGamePanelInGame( gamePanel, unitName);
+
             System.out.println(gamePanel.groupName);
             System.out.println(gamePanel.armyPoints);
+
+            startButton.getParent().remove(startButton);
 
         });
 
