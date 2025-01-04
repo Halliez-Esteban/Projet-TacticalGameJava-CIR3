@@ -59,4 +59,14 @@ public abstract class Vehicle implements Entity {
     public void setCapacity(int capacity) {
         this.capacity = capacity;
     }
+
+    @Override
+    public void displayStats() {
+        System.out.println("Name: " + name);
+        System.out.println("Cost: " + cost);
+        System.out.println("HP: " + Hp);
+        System.out.println("Damage: " + damage);
+        System.out.println("Sprite: " + sprite);
+        System.out.println("Capacity: " + capacity);
+    }
 }

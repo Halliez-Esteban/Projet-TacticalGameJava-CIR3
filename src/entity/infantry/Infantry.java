@@ -50,4 +50,12 @@ public abstract class Infantry implements Entity {
     public void setSprite(String sprite) {
         this.sprite = sprite;
     }
+
+    @Override
+    public void displayStats() {
+        System.out.println("Name: " + name);
+        System.out.println("Cost: " + cost);
+        System.out.println("HP: " + Hp);
+        System.out.println("Damage: " + damage);
+    }
 }

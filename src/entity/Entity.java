@@ -26,4 +26,6 @@ public interface Entity {
 
     public void setSprite(String sprite);
 
+    public void displayStats();
+
 }
