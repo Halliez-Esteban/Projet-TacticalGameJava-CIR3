@@ -248,7 +248,6 @@ public class GamePanel extends JPanel implements Runnable{
                         inputH.setGroup1 = false;
                     }
                     else {
-                        System.out.println("add");
                         if (tileM.mapGroups[playerX][playerY] != null)
                             for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
                                 tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);

@@ -56,8 +56,11 @@ public class Group {
 
     public boolean addEntity(Entity entity) {
         if (currentCost + entity.getCost() <= maxCost) {
-            tabEntity.computeIfPresent(entity, (k, v) -> v + 1);
-            currentCost += entity.getCost();
+            if(!tabEntity.containsKey(entity))tabEntity.put(entity,1);
+            else {
+                tabEntity.computeIfPresent(entity, (k, v) -> v + 1);
+                currentCost += entity.getCost();
+            }
             return true;
         }
         return false;
@@ -92,13 +95,14 @@ public class Group {
     }
 
     public void displayGroupWithStats() {
-        System.out.println("Groupe : " + groupName);
+        System.out.println(" \n Groupe : " + groupName);
         System.out.println("Coût actuel : " + currentCost + "/" + maxCost);
         System.out.println("Liste des entités :");
         for ( Entity key : tabEntity.keySet() ) {
             System.out.println(tabEntity.get(key) + " X " + key.getName() + " (" + key.getCost() + ")");
             key.displayStats();
         }
+        System.out.println(" \n");
     }
 
     
