@@ -1,7 +1,5 @@
 package army;
-
 import entity.Entity;
-import java.util.List;
 import java.util.ArrayList;
 
 public class Group {
