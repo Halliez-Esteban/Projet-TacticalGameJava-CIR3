@@ -2,13 +2,17 @@ package entity.vehicle;
 
 import entity.Entity;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+
 public abstract class Vehicle implements Entity {
     private String name;
     private int cost;
     private int Hp;
     private int damage;
-    private String sprite;
+    private BufferedImage[] sprite;
     private int capacity;
+    public boolean isUp;
 
 
     @Override
@@ -28,7 +32,7 @@ public abstract class Vehicle implements Entity {
         return name;
     }
     @Override
-    public String getSprite() {
+    public BufferedImage[] getSprite() {
         return sprite;
     }
     @Override
@@ -48,9 +52,26 @@ public abstract class Vehicle implements Entity {
         this.name = name;
     }
     @Override
-    public void setSprite(String sprite) {
-        this.sprite = sprite;
+    public void setSprite() {
+
+        BufferedImage up =null;
+        BufferedImage down =null;
+        try {
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/"+this.name+"-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/"+this.name+"-Down.png")));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        this.sprite = new BufferedImage[]{up, down};
+
     }
+
+    public boolean isUp() {
+        return isUp;
+    }
+
+    public void setIsUp(boolean isUp){this.isUp=isUp;}
 
     public int getCapacity() {
         return capacity;

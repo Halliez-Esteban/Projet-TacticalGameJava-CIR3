@@ -1,13 +1,19 @@
 package main;
 
-import entity.TileManager;
+import army.Group;
+import entity.Entity;
+import army.TileManager;
+import entity.infantry.*;
+import entity.vehicle.*;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class GamePanel extends JPanel implements Runnable{
@@ -15,10 +21,7 @@ public class GamePanel extends JPanel implements Runnable{
     //Main Menu Settings
 
     public boolean isOnMainMenu = true;
-    public String groupName = "";
-    public Integer armyPoints=0;
-    public Integer restingPoints=0;
-    public Color groupColors[]={new Color(255,0,0,70),new Color(0,255,0,70),new Color(0,0,255,70),new Color(255,0,255,70)};
+
     public JTextField name;
 
 
@@ -39,7 +42,8 @@ public class GamePanel extends JPanel implements Runnable{
     //Prise en compte des entrées clavier et souris
 
     InputsHandler inputH = new InputsHandler();
-    TileManager tileM = new TileManager(this,inputH);
+    army.Army tileM = new army.Army(this,inputH);
+    TileManager armyGestion = new TileManager(tileM);
     Thread gameThread;
 
     //Initialisation du curseur
@@ -50,12 +54,10 @@ public class GamePanel extends JPanel implements Runnable{
 
     //Initialisation du sélecteur de personnage
 
-    public String characterToAdd= "Soldier";
-
-    public String[] characterList = InitializeCharacterList();
-    public Map<String,Integer> characterListPoints = InitializeCharacterListPoints();
+    public List<Entity> characterList = InitializeCharacterList();
     public Map<String,Integer> characterListAmount = InitializeCharacterListAmount();
 
+    public Entity characterToAdd = characterList.get(0);
 
     //Création de la fenêtre de jeu
 
@@ -89,7 +91,13 @@ public class GamePanel extends JPanel implements Runnable{
 
         while(gameThread!=null){
 
-            update(); //Met à jour le jeu
+            try {
+                update(); //Met à jour le jeu
+            } catch (InstantiationException e) {
+                throw new RuntimeException(e);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
 
             repaint(); //"Redessine" la scène
             try {
@@ -114,20 +122,20 @@ public class GamePanel extends JPanel implements Runnable{
 
     }
 
-    private void update() {
+    private void update() throws InstantiationException, IllegalAccessException {
 
         if(!isOnMainMenu) {
 
             //Mouvement du curseur
 
-            if(!inputH.showRecapitulatif) {
+            if (!inputH.showRecapitulatif) {
 
                 if (inputH.wheelUp) {
 
                     int key = -1;
 
-                    for (int i = 0; i < tileM.tile.size(); i++) {
-                        if (characterList[i].equals(characterToAdd)) {
+                    for (int i = 0; i < tileM.unitList.size(); i++) {
+                        if (characterList.get(i).getName().equals(characterToAdd.getName())) {
 
                             key = i;
                             break;
@@ -135,9 +143,9 @@ public class GamePanel extends JPanel implements Runnable{
                         }
                     }
 
-                    key = (key + 9) % tileM.tile.size();
+                    key = (key + 9) % characterList.size();
 
-                    characterToAdd = characterList[key];
+                    characterToAdd = characterList.get(key);
 
                     inputH.wheelUp = false;
 
@@ -147,8 +155,8 @@ public class GamePanel extends JPanel implements Runnable{
 
                     int key = -1;
 
-                    for (int i = 0; i < tileM.tile.size(); i++) {
-                        if (characterList[i].equals(characterToAdd)) {
+                    for (int i = 0; i < tileM.unitList.size(); i++) {
+                        if (characterList.get(i).getName().equals(characterToAdd.getName())) {
 
                             key = i;
                             break;
@@ -156,9 +164,9 @@ public class GamePanel extends JPanel implements Runnable{
                         }
                     }
 
-                    key = (key + 1) %tileM.tile.size();
+                    key = (key + 1) % characterList.size();
 
-                    characterToAdd = characterList[key];
+                    characterToAdd = characterList.get(key);
 
                     inputH.wheelDown = false;
 
@@ -206,8 +214,8 @@ public class GamePanel extends JPanel implements Runnable{
 
                     int key = -1;
 
-                    for (int i = 0; i < tileM.tile.size(); i++) {
-                        if (characterList[i].equals(characterToAdd)) {
+                    for (int i = 0; i < tileM.unitList.size(); i++) {
+                        if (characterList.get(i).getName().equals(characterToAdd.getName())) {
 
                             key = i;
                             break;
@@ -215,54 +223,129 @@ public class GamePanel extends JPanel implements Runnable{
                         }
                     }
 
-                    if ((tileM.mapTileNum[playerX][playerY] == -1 || tileM.mapTileNum[playerX][playerY]==key)&& restingPoints - characterListPoints.get(characterToAdd) >= 0 && ((currentFrame%10==0)||inputH.firstLeftClick)) {
-                        addCharacter(key, tileM);
-                        restingPoints -= characterListPoints.get(characterToAdd);
-                        characterListAmount.computeIfPresent(characterToAdd, (k, v) -> v + 1);
-                        inputH.firstLeftClick=false;
+                    if ((tileM.mapTiles[playerX][playerY] == null || tileM.mapTiles[playerX][playerY].getName() == characterList.get(key).getName()) && tileM.restingPoints - characterList.get(characterList.indexOf(characterToAdd)).getCost() >= 0 && ((currentFrame % 10 == 0) || inputH.firstLeftClick)) {
+                        boolean canBeAdd = true;
+
+                        if (tileM.mapGroups[playerX][playerY] != null) {
+                            canBeAdd = tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
+                            tileM.mapGroups[playerX][playerY].displayGroupWithStats();
+                        }
+                        if (canBeAdd) {
+                            addCharacter(key, tileM);
+                            tileM.restingPoints -= characterList.get(characterList.indexOf(characterToAdd)).getCost();
+                            characterListAmount.computeIfPresent(characterToAdd.getName(), (k, v) -> v + 1);
+                            inputH.firstLeftClick = false;
+                        }
                     }
 
                 }
 
-                if(inputH.setGroup1){
-                    if(tileM.mapGroups[playerX][playerY]==0)tileM.mapGroups[playerX][playerY]=-1;
-                    else tileM.mapGroups[playerX][playerY]=0;
-                    inputH.setGroup1=false;
-                }
-                else if(inputH.setGroup2){
-                    if(tileM.mapGroups[playerX][playerY]==1)tileM.mapGroups[playerX][playerY]=-1;
-                    else tileM.mapGroups[playerX][playerY]=1;
-                    inputH.setGroup2=false;
-                }
-                else if(inputH.setGroup3){
-                    if(tileM.mapGroups[playerX][playerY]==2)tileM.mapGroups[playerX][playerY]=-1;
-                    else tileM.mapGroups[playerX][playerY]=2;
-                    inputH.setGroup3=false;
-                }
-                else if(inputH.setGroup4){
-                    if(tileM.mapGroups[playerX][playerY]==3)tileM.mapGroups[playerX][playerY]=-1;
-                    else tileM.mapGroups[playerX][playerY]=3;
-                    inputH.setGroup4=false;
-                }
-            }
-            if (inputH.rightClicked) {
+                if (inputH.setGroup1) {
+                    if (tileM.mapGroups[playerX][playerY] == tileM.groups[0]) {
+                        for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                            tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        tileM.mapGroups[playerX][playerY] = null;
+                        inputH.setGroup1 = false;
+                    }
+                    else {
+                        System.out.println("add");
+                        if (tileM.mapGroups[playerX][playerY] != null)
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        inputH.setGroup1 = false;
+                        if (tileM.mapTiles[playerX][playerY] != null && ((tileM.groups[0].getCurrentCost() + tileM.mapTileUnitAmount[playerX][playerY] * tileM.mapTiles[playerX][playerY].getCost()) <= tileM.groups[0].getMaxCost())) {
+                            tileM.mapGroups[playerX][playerY] = tileM.groups[0];
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
+                            tileM.mapGroups[playerX][playerY].displayGroupWithStats();
+                        }
+                    }
 
-                if (tileM.mapTileNum[playerX][playerY] != -1 && ((currentFrame%10==0)||inputH.firstLeftClick)) {
-                    restingPoints += characterListPoints.get(characterList[tileM.mapTileNum[playerX][playerY]]);
-                    characterListAmount.computeIfPresent(characterList[tileM.mapTileNum[playerX][playerY]], (k, v) -> v - 1);
-                    tileM.mapTileUnitAmount[playerX][playerY]--;
-                    if(tileM.mapTileUnitAmount[playerX][playerY]==0) tileM.mapTileNum[playerX][playerY] = -1;
-                    inputH.firstRightClick=false;
-                }
+                } else if (inputH.setGroup2) {
+                    if (tileM.mapGroups[playerX][playerY] == tileM.groups[1]) {
+                        for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                            tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        tileM.mapGroups[playerX][playerY] = null;
+                        inputH.setGroup2 = false;
+                    } else {
+                        if (tileM.mapGroups[playerX][playerY] != null)
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        inputH.setGroup2 = false;
+                        if (tileM.mapTiles[playerX][playerY] != null && ((tileM.groups[1].getCurrentCost() + tileM.mapTileUnitAmount[playerX][playerY] * tileM.mapTiles[playerX][playerY].getCost()) <= tileM.groups[1].getMaxCost())) {
+                            tileM.mapGroups[playerX][playerY] = tileM.groups[1];
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
+                            tileM.mapGroups[playerX][playerY].displayGroupWithStats();
+                        }
+                    }
 
+                } else if (inputH.setGroup3) {
+                    if (tileM.mapGroups[playerX][playerY] == tileM.groups[2]) {
+                        for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                            tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        tileM.mapGroups[playerX][playerY] = null;
+                        inputH.setGroup3 = false;
+                    } else {
+                        if (tileM.mapGroups[playerX][playerY] != null)
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        inputH.setGroup3 = false;
+                        if (tileM.mapTiles[playerX][playerY] != null && ((tileM.groups[2].getCurrentCost() + tileM.mapTileUnitAmount[playerX][playerY] * tileM.mapTiles[playerX][playerY].getCost()) <= tileM.groups[2].getMaxCost())) {
+                            tileM.mapGroups[playerX][playerY] = tileM.groups[2];
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
+                            tileM.mapGroups[playerX][playerY].displayGroupWithStats();
+                        }
+                    }
+
+                } else if (inputH.setGroup4) {
+                    if (tileM.mapGroups[playerX][playerY] == tileM.groups[3]) {
+                        for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                            tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        tileM.mapGroups[playerX][playerY] = null;
+                        inputH.setGroup4 = false;
+                    } else {
+                        if (tileM.mapGroups[playerX][playerY] != null)
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                        inputH.setGroup4 = false;
+                        if (tileM.mapTiles[playerX][playerY] != null &&  ((tileM.groups[3].getCurrentCost() + tileM.mapTileUnitAmount[playerX][playerY] * tileM.mapTiles[playerX][playerY].getCost()) <= tileM.groups[3].getMaxCost())) {
+                            tileM.mapGroups[playerX][playerY] = tileM.groups[3];
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                                tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
+                            tileM.mapGroups[playerX][playerY].displayGroupWithStats();
+                        }
+                    }
+
+                }
+                if (inputH.rightClicked) {
+
+                    if (tileM.mapTiles[playerX][playerY] != null && ((currentFrame % 10 == 0) || inputH.firstRightClick)) {
+                        tileM.restingPoints += tileM.mapTiles[playerX][playerY].getCost();
+                        characterListAmount.computeIfPresent(tileM.mapTiles[playerX][playerY].getName(), (k, v) -> v - 1);
+                        if(tileM.mapGroups[playerX][playerY]!=null){
+                            tileM.mapGroups[playerX][playerY].removeEntity(tileM.mapTiles[playerX][playerY]);
+                            tileM.mapGroups[playerX][playerY].displayGroupWithStats();
+                        }
+                        tileM.mapTileUnitAmount[playerX][playerY]--;
+                        if (tileM.mapTileUnitAmount[playerX][playerY] == 0) {
+                            tileM.mapTiles[playerX][playerY] = null;
+                            tileM.mapGroups[playerX][playerY]=null;
+                        }
+                        inputH.firstRightClick = false;
+                    }
+
+                }
             }
         }
 
     }
 
-    public void addCharacter(Integer key, TileManager tileM){
+    public void addCharacter(Integer key, army.Army tileM) throws InstantiationException, IllegalAccessException {
 
-        tileM.mapTileNum[playerX][playerY] = key;
+        Entity newEntity = tileM.unitList.get(key).getClass().newInstance();
+        tileM.mapTiles[playerX][playerY] = newEntity;
         tileM.mapTileUnitAmount[playerX][playerY]++;
         System.out.println("Summoned");
         System.out.println(tileM.mapTileUnitAmount[playerX][playerY]+" units here.");
@@ -316,7 +399,7 @@ public class GamePanel extends JPanel implements Runnable{
                 g2.setColor(Color.ORANGE);
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
-                tileM.draw(g2);
+                armyGestion.draw(g2);
 
                 g2.setColor(Color.ORANGE);
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
@@ -325,14 +408,14 @@ public class GamePanel extends JPanel implements Runnable{
 
                 g.drawImage(previewCadre, -tileSize / 2 - tileSize / 4, -tileSize / 2 - tileSize / 4, 200, 200, null);
 
-                g2.drawString(groupName, tileSize * 8 - groupName.length() * 16, tileSize);
+                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 16, tileSize);
 
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
 
-                g2.drawString(restingPoints.toString() + " / " + armyPoints, tileSize * 8 - (restingPoints+ " / " + armyPoints.toString()).length() * 8, tileSize * 2);
+                g2.drawString(tileM.restingPoints.toString() + " / " + tileM.armyPoints, tileSize * 8 - (tileM.restingPoints+ " / " + tileM.armyPoints.toString()).length() * 8, tileSize * 2);
 
                 try {
-                    previewUnit = ImageIO.read((getClass().getResourceAsStream("/Sprites/" + characterToAdd + "-Up.png")));
+                    previewUnit = ImageIO.read((getClass().getResourceAsStream("/Sprites/" + characterToAdd.getName() + "-Up.png")));
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
@@ -347,22 +430,16 @@ public class GamePanel extends JPanel implements Runnable{
                 g2.setColor(Color.ORANGE);
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
-                g2.drawString(groupName, tileSize * 8 - groupName.length() * 16, tileSize);
+                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 16, tileSize);
 
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
                 g2.setColor(Color.WHITE);
 
-                for (int i = 0; i < tileM.tile.size(); i++) {
+                for (int i = 0; i < tileM.unitList.size(); i++) {
 
-                    BufferedImage unit = null;
-
-                    try {
-                        unit = ImageIO.read((getClass().getResourceAsStream("/Sprites/" + characterList[i] + "-Up.png")));
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
+                    BufferedImage unit = characterList.get(i).getSprite()[0];
                     g.drawImage(unit, 50+(screenWidth/3+80)*(i/5),   200+tileSize * (i+1)-(240)*(i/5), 45, 45, null);
-                    g2.drawString(characterList[i] + " : "+characterListAmount.get(characterList[i])+" unit(s)", 120+(screenWidth/3+80)*(i/5),  tileSize * (i+2)+180-(240)*(i/5));
+                    g2.drawString(characterList.get(i).getName() + " : "+characterListAmount.get(characterList.get(i).getName())+" unit(s)", 120+(screenWidth/3+80)*(i/5),  tileSize * (i+2)+180-(240)*(i/5));
 
                 }
             }
@@ -372,38 +449,20 @@ public class GamePanel extends JPanel implements Runnable{
 
     }
 
-    public String[] InitializeCharacterList(){
+    public List<Entity> InitializeCharacterList(){
 
-        String[] tmp= new String[tileM.tile.size()];
+        List<Entity> tmp= new ArrayList<>();
 
-        tmp[0]=("Soldier");
-        tmp[1]=("RPG-Soldier");
-        tmp[2]=("Silent-Soldier");
-        tmp[3]=("Cyber-Soldier");
-        tmp[4]=("Medic");
-        tmp[5]=("Transport-Airplane");
-        tmp[6]=("Assault-Airplane");
-        tmp[7]=("Assault-Vehicle");
-        tmp[8]=("Tank");
-        tmp[9]=("Armored-Tank");
-
-        return tmp;
-    }
-
-    public Map<String,Integer> InitializeCharacterListPoints(){
-
-        Map<String,Integer> tmp= new HashMap<>();
-
-        tmp.put("Soldier",50);
-        tmp.put("RPG-Soldier",100);
-        tmp.put("Silent-Soldier",120);
-        tmp.put("Cyber-Soldier",150);
-        tmp.put("Medic",60);
-        tmp.put("Transport-Airplane",250);
-        tmp.put("Assault-Airplane",300);
-        tmp.put("Assault-Vehicle",250);
-        tmp.put("Tank",320);
-        tmp.put("Armored-Tank",400);
+        tmp.add(new Soldier());
+        tmp.add(new RPG_soldier());
+        tmp.add(new Silent_soldier());
+        tmp.add(new Cyber_soldier());
+        tmp.add(new Medic());
+        tmp.add(new Transport_Airplane());
+        tmp.add(new Assault_Airplane());
+        tmp.add(new Assault_Vehicle());
+        tmp.add(new Tank());
+        tmp.add(new Armored_tank());
 
         return tmp;
     }

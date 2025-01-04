@@ -198,16 +198,16 @@ public class Main {
 
             gamePanel.isOnMainMenu=false;
 
-            gamePanel.groupName=textInput.getText();
+            gamePanel.tileM.armyName=textInput.getText();
             textInput.getParent().remove(textInput);
 
             try{
-                gamePanel.armyPoints=Integer.parseInt(armyPoints.getText());
-                gamePanel.restingPoints=Integer.parseInt(armyPoints.getText());
+                gamePanel.tileM.armyPoints=Integer.parseInt(armyPoints.getText());
+                gamePanel.tileM.restingPoints=Integer.parseInt(armyPoints.getText());
             }
             catch(Exception e2){
-                gamePanel.armyPoints=0;
-                gamePanel.restingPoints=0;
+                gamePanel.tileM.armyPoints=0;
+                gamePanel.tileM.restingPoints=0;
             }
 
             armyPoints.getParent().remove(armyPoints);
@@ -217,8 +217,8 @@ public class Main {
 
             displayGamePanelInGame( gamePanel, unitName);
 
-            System.out.println(gamePanel.groupName);
-            System.out.println(gamePanel.armyPoints);
+            System.out.println(gamePanel.tileM.armyName);
+            System.out.println(gamePanel.tileM.armyPoints);
 
             startButton.getParent().remove(startButton);
 

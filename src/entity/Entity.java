@@ -14,7 +14,7 @@ public interface Entity {
 
     public String getName();
 
-    public String getSprite();
+    public BufferedImage[] getSprite();
 
     public void setCost(int cost);
 
@@ -24,8 +24,12 @@ public interface Entity {
 
     public void setName(String name);
 
-    public void setSprite(String sprite);
+    public void setSprite();
 
     public void displayStats();
+
+    public void setIsUp(boolean isUp);
+
+    public boolean getIsUp();
 
 }

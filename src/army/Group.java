@@ -1,27 +1,32 @@
 package army;
 
 import entity.Entity;
+
+import java.awt.*;
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
 
 public class Group {
     private String groupName;
-    private ArrayList<Entity> tabEntity;
+    private HashMap<Entity,Integer> tabEntity;
     private int maxCost;
     private int currentCost;
+    Color color;
 
-    public Group(String groupName, int maxCost) {
+    public Group(String groupName, int maxCost, Color color) {
         this.groupName = groupName;
         this.maxCost = maxCost;
-        this.tabEntity = new ArrayList<Entity>();
+        this.tabEntity = new HashMap<>();
         this.currentCost = 0;
+        this.color = color;
     }
     //faire les getter et setter
     public String getGroupName() {
         return groupName;
     }
 
-    public ArrayList<Entity> getTabEntity() {
+    public HashMap<Entity, Integer> getTabEntity() {
         return tabEntity;
     }
 
@@ -37,7 +42,7 @@ public class Group {
         this.groupName = groupName;
     }
 
-    public void setTabEntity(ArrayList<Entity> tabEntity) {
+    public void setTabEntity(HashMap<Entity,Integer> tabEntity) {
         this.tabEntity = tabEntity;
     }
 
@@ -49,21 +54,17 @@ public class Group {
         this.currentCost = currentCost;
     }
 
-    public void addEntity(Entity entity) {
+    public boolean addEntity(Entity entity) {
         if (currentCost + entity.getCost() <= maxCost) {
-            tabEntity.add(entity);
+            tabEntity.computeIfPresent(entity, (k, v) -> v + 1);
             currentCost += entity.getCost();
+            return true;
         }
+        return false;
     }
 
     public void removeEntity(Entity entity) {
-        tabEntity.remove(entity);
-        currentCost -= entity.getCost();
-    }
-
-    public void removeEntity(int index) {
-        Entity entity = tabEntity.get(index);
-        tabEntity.remove(index);
+        tabEntity.computeIfPresent(entity, (k, v) -> v - 1);
         currentCost -= entity.getCost();
     }
 
@@ -76,8 +77,8 @@ public class Group {
         System.out.println("Groupe : " + groupName);
         System.out.println("Coût actuel : " + currentCost + "/" + maxCost);
         System.out.println("Liste des entités :");
-        for (Entity entity : tabEntity) {
-            System.out.println(entity.getName());
+        for ( Entity key : tabEntity.keySet() ) {
+            System.out.println( key.getName() );
         }
     }
 
@@ -85,8 +86,8 @@ public class Group {
         System.out.println("Groupe : " + groupName);
         System.out.println("Coût actuel : " + currentCost + "/" + maxCost);
         System.out.println("Liste des entités :");
-        for (Entity entity : tabEntity) {
-            System.out.println(entity.getName() + " (" + entity.getCost() + ")");
+        for ( Entity key : tabEntity.keySet() ) {
+            System.out.println(key.getName() + " (" + key.getCost() + ")");
         }
     }
 
@@ -94,9 +95,9 @@ public class Group {
         System.out.println("Groupe : " + groupName);
         System.out.println("Coût actuel : " + currentCost + "/" + maxCost);
         System.out.println("Liste des entités :");
-        for (Entity entity : tabEntity) {
-            System.out.println(entity.getName() + " (" + entity.getCost() + ")");
-            entity.displayStats();
+        for ( Entity key : tabEntity.keySet() ) {
+            System.out.println(tabEntity.get(key) + " X " + key.getName() + " (" + key.getCost() + ")");
+            key.displayStats();
         }
     }
 

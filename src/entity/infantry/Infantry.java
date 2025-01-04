@@ -2,12 +2,16 @@ package entity.infantry;
 
 import entity.Entity;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+
 public abstract class Infantry implements Entity {
     private String name;
     private int cost;
     private int Hp;
     private int damage;
-    private String sprite;
+    private BufferedImage[] sprite;
+    public boolean isUp=false;
 
 
     @Override
@@ -27,7 +31,7 @@ public abstract class Infantry implements Entity {
         return name;
     }
     @Override
-    public String getSprite() {
+    public BufferedImage[] getSprite() {
         return sprite;
     }
     @Override
@@ -47,8 +51,23 @@ public abstract class Infantry implements Entity {
         this.name = name;
     }
     @Override
-    public void setSprite(String sprite) {
-        this.sprite = sprite;
+    public void setSprite() {
+        BufferedImage up =null;
+        BufferedImage down =null;
+        try {
+            up = ImageIO.read((getClass().getResourceAsStream("/Sprites/"+this.name+"-Up.png")));
+            down = ImageIO.read((getClass().getResourceAsStream("/Sprites/"+this.name+"-Down.png")));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        this.sprite = new BufferedImage[]{up, down};
+    }
+
+    public void setIsUp(boolean isUp){this.isUp=isUp;}
+
+    public boolean isUp() {
+        return isUp;
     }
 
     @Override

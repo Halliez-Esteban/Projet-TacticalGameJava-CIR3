@@ -1,11 +1,19 @@
 package entity.infantry;
 
-public class Cyber_soldier extends Infantry {
-    Cyber_soldier(){
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 
-        setName("Cyber_soldier");
+public class Cyber_soldier extends Infantry {
+    public Cyber_soldier(){
+
+        setName("Cyber-Soldier");
         setCost(20);
         setHp(2000);
         setDamage(200);
+        setSprite();
+    }
+    @Override
+    public boolean getIsUp() {
+        return isUp();
     }
 }

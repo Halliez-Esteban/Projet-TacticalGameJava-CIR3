@@ -1,12 +1,17 @@
 package entity.infantry;
 
 public class Soldier extends Infantry{
-    Soldier(){
+    public Soldier(){
 
-        setName("Solider");
+        setName("Soldier");
         setCost(10);
         setHp(400);
         setDamage(100);
+        setSprite();
+    }
 
+    @Override
+    public boolean getIsUp() {
+        return isUp();
     }
 }
