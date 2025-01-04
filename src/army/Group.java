@@ -12,7 +12,7 @@ public class Group {
     private HashMap<Entity,Integer> tabEntity;
     private int maxCost;
     private int currentCost;
-    Color color;
+    public Color color;
 
     public Group(String groupName, int maxCost, Color color) {
         this.groupName = groupName;

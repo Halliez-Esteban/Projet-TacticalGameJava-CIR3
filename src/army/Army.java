@@ -18,7 +18,7 @@ public class Army {
     public String armyName = "";
     public Integer armyPoints=0;
     public Integer restingPoints=0;
-    public Group groups[]={new Group("RedFaction",2000, new Color(255,0,0,70)),new Group("GreenFaction",2000,new Color(0,255,0,70)),new Group("BlueFaction",2000,new Color(0,0,255,70)),new Group("MagentaFaction",2000,new Color(255,0,255,70))};
+    public Group groups[]={new Group("Red Faction",2000, new Color(255,0,0,70)),new Group("Green Faction",2000,new Color(0,255,0,70)),new Group("Blue Faction",2000,new Color(0,0,255,70)),new Group("Purple Faction",2000,new Color(160, 0, 162,70))};
 
     public List<Entity> unitList;
     public Entity mapTiles[][];

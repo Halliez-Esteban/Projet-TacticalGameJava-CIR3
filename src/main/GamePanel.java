@@ -401,13 +401,13 @@ public class GamePanel extends JPanel implements Runnable{
                 armyGestion.draw(g2);
 
                 g2.setColor(Color.ORANGE);
-                g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
 
                 g.drawImage(cursor, playerX - tileSize / 2 - 10, playerY - tileSize / 2 - 10, 115, 115, null);
 
                 g.drawImage(previewCadre, -tileSize / 2 - tileSize / 4, -tileSize / 2 - tileSize / 4, 200, 200, null);
 
-                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 16, tileSize);
+                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 12, tileSize);
 
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
 
@@ -427,13 +427,25 @@ public class GamePanel extends JPanel implements Runnable{
                 g.drawImage(detailBG, 0, 0, 770, 580, null);
 
                 g2.setColor(Color.ORANGE);
-                g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
 
-                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 16, tileSize);
+                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 12, tileSize);
 
+                g2.setFont(new Font("Engravers MT", Font.BOLD, 16));
+                g2.setBackground(Color.black);
+
+                for(int i=0;i<tileM.groups.length;i++) {
+                    int unitAmount = 0;
+
+                    for (Entity key : tileM.groups[i].getTabEntity().keySet()) unitAmount += tileM.groups[i].getTabEntity().get(key);
+
+                    Color color= new Color(tileM.groups[i].color.getRed(),tileM.groups[i].color.getGreen(),tileM.groups[i].color.getBlue());
+                    g2.setColor(color);
+
+                    g2.drawString(tileM.groups[i].getGroupName() + " : " + unitAmount +" unit(s)", tileSize +7*tileSize*(i%2), tileSize*4 + tileSize*(i/2));
+                }
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
                 g2.setColor(Color.WHITE);
-
                 for (int i = 0; i < tileM.unitList.size(); i++) {
 
                     BufferedImage unit = characterList.get(i).getSprite()[0];
