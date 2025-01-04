@@ -18,6 +18,9 @@ public class GamePanel extends JPanel implements Runnable{
     public String groupName = "";
     public Integer armyPoints=0;
     public Integer restingPoints=0;
+    public Color groupColors[]={new Color(255,0,0,70),new Color(0,255,0,70),new Color(0,0,255,70),new Color(255,0,255,70)};
+    public JTextField name;
+
 
     //Screen settings
 
@@ -123,7 +126,7 @@ public class GamePanel extends JPanel implements Runnable{
 
                     int key = -1;
 
-                    for (int i = 0; i < 10; i++) {
+                    for (int i = 0; i < tileM.tile.size(); i++) {
                         if (characterList[i].equals(characterToAdd)) {
 
                             key = i;
@@ -132,7 +135,7 @@ public class GamePanel extends JPanel implements Runnable{
                         }
                     }
 
-                    key = (key + 9) % 10;
+                    key = (key + 9) % tileM.tile.size();
 
                     characterToAdd = characterList[key];
 
@@ -144,7 +147,7 @@ public class GamePanel extends JPanel implements Runnable{
 
                     int key = -1;
 
-                    for (int i = 0; i < 10; i++) {
+                    for (int i = 0; i < tileM.tile.size(); i++) {
                         if (characterList[i].equals(characterToAdd)) {
 
                             key = i;
@@ -153,7 +156,7 @@ public class GamePanel extends JPanel implements Runnable{
                         }
                     }
 
-                    key = (key + 1) % 10;
+                    key = (key + 1) %tileM.tile.size();
 
                     characterToAdd = characterList[key];
 
@@ -165,29 +168,37 @@ public class GamePanel extends JPanel implements Runnable{
 
                 if (inputH.UpPressed && inputH.canMove && (playerY - playerSpeed) >= 152) {
 
+                    tileM.mapNames[playerX][playerY] = name.getText();
                     playerY -= playerSpeed;
                     inputH.canMove = false;
+                    name.setText(tileM.mapNames[playerX][playerY]);
 
                     System.out.println(" X : " + playerX + " / Y : " + playerY);
 
                 } else if (inputH.RightPressed && inputH.canMove && (playerX + playerSpeed) <= 530) {
 
+                    tileM.mapNames[playerX][playerY] = name.getText();
                     playerX += playerSpeed;
                     inputH.canMove = false;
+                    name.setText(tileM.mapNames[playerX][playerY]);
 
                     System.out.println(" X : " + playerX + " / Y : " + playerY);
 
                 } else if (inputH.DownPressed && inputH.canMove && (playerY + playerSpeed) <= 490) {
 
+                    tileM.mapNames[playerX][playerY] = name.getText();
                     playerY += playerSpeed;
                     inputH.canMove = false;
+                    name.setText(tileM.mapNames[playerX][playerY]);
 
                     System.out.println(" X : " + playerX + " / Y : " + playerY);
 
                 } else if (inputH.LeftPressed && inputH.canMove && (playerX - playerSpeed) >= 0) {
 
+                    tileM.mapNames[playerX][playerY] = name.getText();
                     playerX -= playerSpeed;
                     inputH.canMove = false;
+                    name.setText(tileM.mapNames[playerX][playerY]);
                     System.out.println(" X : " + playerX + " / Y : " + playerY);
                 }
 
@@ -195,7 +206,7 @@ public class GamePanel extends JPanel implements Runnable{
 
                     int key = -1;
 
-                    for (int i = 0; i < 10; i++) {
+                    for (int i = 0; i < tileM.tile.size(); i++) {
                         if (characterList[i].equals(characterToAdd)) {
 
                             key = i;
@@ -211,6 +222,27 @@ public class GamePanel extends JPanel implements Runnable{
                         inputH.firstLeftClick=false;
                     }
 
+                }
+
+                if(inputH.setGroup1){
+                    if(tileM.mapGroups[playerX][playerY]==0)tileM.mapGroups[playerX][playerY]=-1;
+                    else tileM.mapGroups[playerX][playerY]=0;
+                    inputH.setGroup1=false;
+                }
+                else if(inputH.setGroup2){
+                    if(tileM.mapGroups[playerX][playerY]==1)tileM.mapGroups[playerX][playerY]=-1;
+                    else tileM.mapGroups[playerX][playerY]=1;
+                    inputH.setGroup2=false;
+                }
+                else if(inputH.setGroup3){
+                    if(tileM.mapGroups[playerX][playerY]==2)tileM.mapGroups[playerX][playerY]=-1;
+                    else tileM.mapGroups[playerX][playerY]=2;
+                    inputH.setGroup3=false;
+                }
+                else if(inputH.setGroup4){
+                    if(tileM.mapGroups[playerX][playerY]==3)tileM.mapGroups[playerX][playerY]=-1;
+                    else tileM.mapGroups[playerX][playerY]=3;
+                    inputH.setGroup4=false;
                 }
             }
             if (inputH.rightClicked) {
@@ -286,17 +318,6 @@ public class GamePanel extends JPanel implements Runnable{
 
                 tileM.draw(g2);
 
-                g2.setColor(Color.RED);
-                g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
-
-                for (int row =0;row< tileM.mapTileUnitAmount.length;row++) {
-                    for (int col =0 ;col<tileM.mapTileUnitAmount[row].length;col++){
-
-                        if(tileM.mapTileUnitAmount[row][col]!=0)g.drawString(String.valueOf(tileM.mapTileUnitAmount[row][col]),row+40,col+50);
-
-                    }
-                }
-
                 g2.setColor(Color.ORANGE);
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 32));
 
@@ -331,7 +352,7 @@ public class GamePanel extends JPanel implements Runnable{
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 12));
                 g2.setColor(Color.WHITE);
 
-                for (int i = 0; i < 10; i++) {
+                for (int i = 0; i < tileM.tile.size(); i++) {
 
                     BufferedImage unit = null;
 
@@ -353,7 +374,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     public String[] InitializeCharacterList(){
 
-        String[] tmp= new String[10];
+        String[] tmp= new String[tileM.tile.size()];
 
         tmp[0]=("Soldier");
         tmp[1]=("RPG-Soldier");

@@ -1,11 +1,13 @@
 package main;
 
 import java.awt.event.*;
+import java.security.Key;
 
 public class InputsHandler implements KeyListener, MouseListener, MouseWheelListener {
 
     public boolean UpPressed, RightPressed, DownPressed, LeftPressed, canMove = false;
     public boolean leftClicked,rightClicked,firstLeftClick,firstRightClick;
+    public boolean setGroup1, setGroup2, setGroup3, setGroup4 = false;
     public boolean wheelUp,wheelDown = false;
     public boolean showRecapitulatif = false;
 
@@ -39,6 +41,31 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
             LeftPressed=true;
             canMove=true;
         }
+        else if(code==KeyEvent.VK_1){ //
+            System.out.println("1 pressed");
+            setGroup1=true;
+            setGroup2=false;
+            setGroup3=false;
+            setGroup4=false;
+        }
+        else if(code==KeyEvent.VK_2){ //
+            setGroup1=false;
+            setGroup2=true;
+            setGroup3=false;
+            setGroup4=false;
+        }
+        else if(code==KeyEvent.VK_3){ //
+            setGroup1=false;
+            setGroup2=false;
+            setGroup3=true;
+            setGroup4=false;
+        }
+        else if(code==KeyEvent.VK_4){ //
+            setGroup1=false;
+            setGroup2=false;
+            setGroup3=false;
+            setGroup4=true;
+        }
 
     }
 
@@ -62,6 +89,12 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
         }
         else if(code==KeyEvent.VK_Q){
             LeftPressed=false;
+        }
+        else if(code== KeyEvent.VK_1 ||code== KeyEvent.VK_2 ||code== KeyEvent.VK_3 ||code== KeyEvent.VK_4 ){
+            setGroup1=false;
+            setGroup2=false;
+            setGroup3=false;
+            setGroup4=false;
         }
 
     }
