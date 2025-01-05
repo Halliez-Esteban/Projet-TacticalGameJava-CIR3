@@ -87,7 +87,6 @@ public abstract class Vehicle implements Entity {
         System.out.println("Cost: " + cost);
         System.out.println("HP: " + Hp);
         System.out.println("Damage: " + damage);
-        System.out.println("Sprite: " + sprite);
         System.out.println("Capacity: " + capacity);
     }
 }
