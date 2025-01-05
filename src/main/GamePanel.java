@@ -435,8 +435,6 @@ public class GamePanel extends JPanel implements Runnable{
 
                 g.drawImage(cursor, playerX - tileSize / 2 - 10, playerY - tileSize / 2 - 10, 115, 115, null);
 
-                g.drawImage(previewCadre, -tileSize / 2 - tileSize / 4, -tileSize / 2 - tileSize / 4, 200, 200, null);
-
                 g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 12, tileSize);
 
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
@@ -449,7 +447,15 @@ public class GamePanel extends JPanel implements Runnable{
                     throw new RuntimeException(e);
                 }
 
+                g2.setColor(Color.RED);
+                g2.setFont(new Font("Engravers MT", Font.BOLD, 12));
+                g.drawString(String.valueOf(characterToAdd.getCost()), 2*tileSize-15, 2*tileSize+10);
+
+                g.drawImage(previewCadre, -tileSize / 2 - tileSize / 4, -tileSize / 2 - tileSize / 4, 200, 200, null);
                 g.drawImage(previewUnit, 30, 25, 75, 75, null);
+
+                g2.setColor(Color.ORANGE);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
             }
             //Récapitulatif
             else {
