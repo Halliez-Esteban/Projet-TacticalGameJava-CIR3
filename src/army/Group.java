@@ -56,7 +56,10 @@ public class Group {
 
     public boolean addEntity(Entity entity) {
         if (currentCost + entity.getCost() <= maxCost) {
-            if(!tabEntity.containsKey(entity))tabEntity.put(entity,1);
+            if(!tabEntity.containsKey(entity)){
+                tabEntity.put(entity,1);
+                currentCost+=entity.getCost();
+            }
             else {
                 tabEntity.computeIfPresent(entity, (k, v) -> v + 1);
                 currentCost += entity.getCost();

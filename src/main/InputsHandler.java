@@ -10,6 +10,7 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
     public boolean setGroup1, setGroup2, setGroup3, setGroup4 = false;
     public boolean wheelUp,wheelDown = false;
     public boolean showRecapitulatif = false;
+    public boolean deleteGroup=false;
 
     @Override
     public void keyTyped(KeyEvent e) {
@@ -23,6 +24,10 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
 
         if(code==KeyEvent.VK_CONTROL){
             showRecapitulatif=true;
+        }
+
+        if(code==KeyEvent.VK_SHIFT){
+            deleteGroup=true;
         }
 
         if(code==KeyEvent.VK_Z){ // Z
@@ -76,6 +81,10 @@ public class InputsHandler implements KeyListener, MouseListener, MouseWheelList
 
         if(code==KeyEvent.VK_CONTROL){
             showRecapitulatif=false;
+        }
+
+        if(code==KeyEvent.VK_SHIFT){
+            deleteGroup=false;
         }
 
         if(code==KeyEvent.VK_Z){

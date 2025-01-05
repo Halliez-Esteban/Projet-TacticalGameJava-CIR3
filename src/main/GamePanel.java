@@ -254,8 +254,10 @@ public class GamePanel extends JPanel implements Runnable{
                         inputH.setGroup1 = false;
                         if (tileM.mapTiles[playerX][playerY] != null && ((tileM.groups[0].getCurrentCost() + tileM.mapTileUnitAmount[playerX][playerY] * tileM.mapTiles[playerX][playerY].getCost()) <= tileM.groups[0].getMaxCost())) {
                             tileM.mapGroups[playerX][playerY] = tileM.groups[0];
-                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++)
+                            for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++) {
                                 tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
+                                System.out.println("added");
+                            }
                             tileM.mapGroups[playerX][playerY].displayGroupWithStats();
                         }
                     }
@@ -333,6 +335,34 @@ public class GamePanel extends JPanel implements Runnable{
                             tileM.mapGroups[playerX][playerY]=null;
                         }
                         inputH.firstRightClick = false;
+                    }
+
+                }
+
+                if(inputH.deleteGroup && tileM.mapGroups[playerX][playerY]!=null){
+
+                    Group groupToClean = tileM.mapGroups[playerX][playerY];
+
+                    for (int row=0; row< tileM.mapGroups.length;row++){
+                        for (int col=0; col< tileM.mapGroups[row].length;col++){
+
+                            if(tileM.mapGroups[row][col]==groupToClean){
+
+                                for(int i=0;i<tileM.mapTileUnitAmount[row][col];i++) {
+                                    tileM.restingPoints += tileM.mapTiles[row][col].getCost();
+                                    characterListAmount.computeIfPresent(tileM.mapTiles[row][col].getName(), (k, v) -> v - 1);
+                                }
+
+                                tileM.mapGroups[row][col]=null;
+                                tileM.mapTiles[row][col]=null;
+                                tileM.mapTileUnitAmount[row][col]=0;
+
+                            }
+
+                            groupToClean.clearGroup();
+                            inputH.deleteGroup=false;
+
+                        }
                     }
 
                 }

@@ -202,8 +202,9 @@ public class Main {
             textInput.getParent().remove(textInput);
 
             try{
-                gamePanel.tileM.armyPoints=Integer.parseInt(armyPoints.getText());
-                gamePanel.tileM.restingPoints=Integer.parseInt(armyPoints.getText());
+                int points=Math.max(0,Integer.parseInt(armyPoints.getText()));
+                gamePanel.tileM.armyPoints=points;
+                gamePanel.tileM.restingPoints=points;
             }
             catch(Exception e2){
                 gamePanel.tileM.armyPoints=0;
