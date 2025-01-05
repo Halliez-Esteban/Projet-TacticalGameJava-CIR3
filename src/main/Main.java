@@ -132,7 +132,7 @@ public class Main {
 
     private static JTextField getJPointsTextField (){
 
-        JTextField saisiePoints = new JTextField("Army Points",20);
+        JTextField saisiePoints = new JTextField("Army Points (2500)",20);
         final boolean[] alreadyClicked = {false};
         saisiePoints.addMouseListener(new MouseListener() {
 
@@ -200,6 +200,9 @@ public class Main {
 
             gamePanel.tileM.armyName=textInput.getText();
             textInput.getParent().remove(textInput);
+            if (gamePanel.tileM.armyName.equals("Army Name") || gamePanel.tileM.armyName.equals("")){
+                gamePanel.tileM.armyName="Army";
+            }
 
             try{
                 gamePanel.tileM.armyPoints=Integer.parseInt(armyPoints.getText());
@@ -219,6 +222,21 @@ public class Main {
 
             System.out.println(gamePanel.tileM.armyName);
             System.out.println(gamePanel.tileM.armyPoints);
+
+            if(armyPoints.getText().equals("Army Points") || armyPoints.getText().equals("")){
+                gamePanel.tileM.armyPoints=0;
+                gamePanel.tileM.restingPoints=0;
+            }
+
+            //si army point <= 0 alors army Points = 2500 par défaut
+
+            if(gamePanel.tileM.armyPoints<=0){
+                gamePanel.tileM.armyName += " (Default)";
+                gamePanel.tileM.armyPoints=2500;
+                gamePanel.tileM.restingPoints=2500;
+            }
+
+
 
             startButton.getParent().remove(startButton);
 
