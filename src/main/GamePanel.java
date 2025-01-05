@@ -256,8 +256,6 @@ public class GamePanel extends JPanel implements Runnable{
                             tileM.mapGroups[playerX][playerY] = tileM.groups[0];
                             for (int taille = 0; taille < tileM.mapTileUnitAmount[playerX][playerY]; taille++) {
                                 tileM.mapGroups[playerX][playerY].addEntity(tileM.mapTiles[playerX][playerY]);
-                                System.out.println("added");
-                            }
                             tileM.mapGroups[playerX][playerY].displayGroupWithStats();
                         }
                     }
@@ -320,7 +318,7 @@ public class GamePanel extends JPanel implements Runnable{
                     }
 
                 }
-                if (inputH.rightClicked) {
+                if (inputH.rightClicked && !inputH.deleteGroup) {
 
                     if (tileM.mapTiles[playerX][playerY] != null && ((currentFrame % 10 == 0) || inputH.firstRightClick)) {
                         tileM.restingPoints += tileM.mapTiles[playerX][playerY].getCost();
@@ -390,7 +388,7 @@ public class GamePanel extends JPanel implements Runnable{
         BufferedImage previewUnit = null;
         BufferedImage inGameBG = null;
         BufferedImage detailBG = null;
-
+        BufferedImage controlImage = null;
 
         try{
             background = ImageIO.read((getClass().getResourceAsStream("/Sprites/Background-Screen.png")));
@@ -399,6 +397,7 @@ public class GamePanel extends JPanel implements Runnable{
             previewCadre = ImageIO.read((getClass().getResourceAsStream("/Sprites/Preview-Cadre.png")));
             inGameBG = ImageIO.read((getClass().getResourceAsStream("/Sprites/inGame-Background.png")));
             detailBG = ImageIO.read((getClass().getResourceAsStream("/Sprites/detail-Background.png")));
+            controlImage = null; // Placeholder for control images
 
         }catch(IOException e){
             e.printStackTrace();
@@ -422,7 +421,7 @@ public class GamePanel extends JPanel implements Runnable{
 
             //Jeu
 
-            if(!inputH.showRecapitulatif) {
+            if(!inputH.showRecapitulatif && !inputH.showHelp) {
                 g.drawImage(inGameBG, 0, 0, 770, 580, null);
 
                 g2.setColor(Color.ORANGE);
@@ -458,7 +457,7 @@ public class GamePanel extends JPanel implements Runnable{
                 g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
             }
             //Récapitulatif
-            else {
+            else if (inputH.showRecapitulatif && !inputH.showHelp) {
 
                 g.drawImage(detailBG, 0, 0, 770, 580, null);
 
@@ -489,6 +488,31 @@ public class GamePanel extends JPanel implements Runnable{
                     g2.drawString(characterList.get(i).getName() + " : "+characterListAmount.get(characterList.get(i).getName())+" unit(s)", 120+(screenWidth/3+80)*(i/5),  tileSize * (i+2)+180-(240)*(i/5));
 
                 }
+            }
+
+            // Help Menu
+            else if (!inputH.showRecapitulatif && inputH.showHelp) {
+
+                g.drawImage(detailBG, 0, 0, 770, 580, null);
+
+                g2.setColor(Color.ORANGE);
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 24));
+
+                g2.drawString(tileM.armyName, tileSize * 8 - tileM.armyName.length() * 12, tileSize);
+
+                g2.setFont(new Font("Engravers MT", Font.BOLD, 16));
+                g2.setBackground(Color.black);
+
+                g2.setFont(new Font("Engravers MT", Font.PLAIN, 16));
+                g2.setColor(Color.WHITE);
+                g2.drawString("Clic gauche: place une unité", tileSize, tileSize * 4);
+                g2.drawString("Clic droit: enleve une unité", tileSize, tileSize * 5);
+                g2.drawString("SHIFT + clic droit: enleve tout le groupe", tileSize, tileSize * 6);
+                g2.drawString("1: active le premier groupe", tileSize, tileSize * 7);
+                g2.drawString("2: active le deuxième groupe", tileSize, tileSize * 8);
+                g2.drawString("3: active le troisième groupe", tileSize, tileSize * 9);
+                g2.drawString("4: active le quatrième groupe", tileSize, tileSize * 10);
+                g2.drawString("I: affiche le récapitulatif des unités", tileSize, tileSize * 11);
             }
 
             g2.dispose();
